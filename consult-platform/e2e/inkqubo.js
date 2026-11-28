@@ -123,6 +123,22 @@ async function register(page, user, gender = "woman") {
     sql(`select count(*) from chat_messages m join chat_conversations c on c.id = m.conversation_id where c.visitor_email='lerato+${stamp}@example.test'`) === "2",
     "chat messages are saved",
   );
+  // One visitor cannot open endless new chats.
+  for (let i = 0; i < 3; i += 1) {
+    const extra = await newPage({ width: 390, height: 844 });
+    await extra.goto(`${BASE}/toolkit`);
+    await extra.getByRole("button", { name: "Chat with us" }).click();
+    const p2 = extra.locator("#chat-panel");
+    await p2.locator("[name=name]").fill(`Spam ${i}`);
+    await p2.locator("[name=email]").fill(`spam${i}+${stamp}@example.test`);
+    await p2.locator("[name=body]").fill("Hello again");
+    await p2.locator("[name=consent]").check();
+    await p2.getByRole("button", { name: "Start chat" }).click();
+    if (i === 2) check(await seen(p2.getByText("You have started several chats recently")), "a visitor cannot start endless new chats");
+    else await seen(p2.getByText("We will reply here"));
+    await extra.context().close();
+  }
+
   const overflow = await chat.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   check(!overflow, "chat panel fits on a phone");
 
@@ -240,6 +256,24 @@ async function register(page, user, gender = "woman") {
   } else {
     check(await seen(m.getByText("The meeting room is being set up")), "room shows set-up notice until keys are added");
   }
+
+  // A member needs a seat before entering a session room that is open now.
+  // Move the session to start in 10 minutes through the admin screen, which
+  // also refreshes the cached copy of the session.
+  const sessionId = sql(`select id from live_sessions where slug='${session}'`);
+  const soon = new Date(Date.now() + 10 * 60_000 + 2 * 60 * 60_000).toISOString().slice(0, 16);
+  await a.goto(`${BASE}/admin/content/live-sessions/${sessionId}`);
+  await a.fill("[name=starts_at]", soon);
+  await a.getByRole("button", { name: "Save changes" }).click();
+  check(await seen(a.getByText("Saved.")), "admin moves the session to start soon");
+  sql(`delete from live_registrations where session_id = (select id from live_sessions where slug='${session}') and user_id = (select id from profiles where email='${member.email}')`);
+  await m.goto(`${BASE}/meeting-room/${session}`);
+  check(await seen(m.getByRole("button", { name: "Join this session" })), "an open room asks the member to take a seat first");
+  check(!(await m.getByText(jaas ? "Opening the meeting room" : "The meeting room is being set up").isVisible().catch(() => false)), "the room does not open before she has a seat");
+  await m.getByRole("button", { name: "Join this session" }).click();
+  await m.waitForURL(`**/meeting-room/${session}`);
+  check(await seen(m.getByText(jaas ? "Opening the meeting room" : "The meeting room is being set up")), "after taking a seat she enters the room");
+  check(sql(`select count(*) from live_registrations where session_id = (select id from live_sessions where slug='${session}') and user_id = (select id from profiles where email='${member.email}')`) === "1", "her seat is recorded");
 
   // Admins host any session at any time.
   await a.goto(`${BASE}/meeting-room/${session}`);

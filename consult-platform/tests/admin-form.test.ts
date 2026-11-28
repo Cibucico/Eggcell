@@ -105,6 +105,12 @@ describe("parseResourceForm", () => {
 
     const amount = parseResourceForm(discounts, form({ code: "R100OFF", kind: "amount", value: "100", applies_to: "course" }));
     expect(amount.ok && amount.main).toMatchObject({ value: 10000, applies_to: "course" });
+
+    const cents = parseResourceForm(discounts, form({ code: "R4999", kind: "amount", value: "49.99", applies_to: "" }));
+    expect(cents.ok && cents.main.value).toBe(4999);
+
+    const huge = parseResourceForm(discounts, form({ code: "HUGE", kind: "amount", value: "30000000", applies_to: "" }));
+    expect(huge.ok).toBe(false);
   });
 
   it("shows a rand discount in rand when editing", () => {

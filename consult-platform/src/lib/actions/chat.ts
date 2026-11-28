@@ -1,7 +1,7 @@
 "use server";
 
 import { createHash, randomBytes } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { brand, siteUrl } from "@/config/brand";
@@ -22,6 +22,10 @@ import { createClient } from "@/lib/supabase/server";
 
 const COOKIE = `${brand.key}_chat`;
 const MAX_MESSAGES_PER_10_MIN = 15;
+/** New conversations one visitor (by network address) may start per hour. */
+const MAX_NEW_CHATS_PER_HOUR = 3;
+/** Above this many new conversations in 10 minutes, the team is no longer emailed for each. */
+const MAX_NOTIFICATIONS_PER_10_MIN = 20;
 
 export type ChatMessage = { id: string; sender: "visitor" | "staff"; body: string; created_at: string };
 export type ChatState =
@@ -43,14 +47,22 @@ async function currentConversation() {
   return data;
 }
 
+/** The latest 200 messages, oldest first. */
 async function messagesFor(conversationId: string): Promise<ChatMessage[]> {
   const { data } = await createAdminClient()
     .from("chat_messages")
     .select("id, sender, body, created_at")
     .eq("conversation_id", conversationId)
-    .order("created_at")
+    .order("created_at", { ascending: false })
     .limit(200);
-  return (data ?? []) as ChatMessage[];
+  return ((data ?? []) as ChatMessage[]).reverse();
+}
+
+/** A one-way hash of the visitor's network address, used only for rate limits. */
+async function originHash(): Promise<string> {
+  const h = await headers();
+  const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "unknown";
+  return createHash("sha256").update(`chat:${ip}`).digest("hex");
 }
 
 /** The visitor's chat: her messages and replies, or a blank form to start one. */
@@ -90,24 +102,52 @@ export async function startChat(formData: FormData): Promise<ChatResult> {
   if (!parsed.success) return { state, error: parsed.error.issues[0].message };
   if (state.status === "open") return sendChatMessage(formData);
 
+  const notSent = "Your message was not sent. Please try again, or use the contact form.";
+  let admin: ReturnType<typeof createAdminClient>;
+  try {
+    admin = createAdminClient();
+  } catch (err) {
+    console.error("[chat]", (err as Error).message);
+    return { state, error: notSent };
+  }
+
+  // Limit how many conversations one visitor can start.
+  const origin = await originHash();
+  const hourAgo = new Date(Date.now() - 60 * 60_000).toISOString();
+  const { count: recentFromVisitor } = await admin
+    .from("chat_conversations")
+    .select("id", { count: "exact", head: true })
+    .eq("origin_hash", origin)
+    .gte("created_at", hourAgo);
+  if ((recentFromVisitor ?? 0) >= MAX_NEW_CHATS_PER_HOUR) {
+    return { state, error: "You have started several chats recently. Please wait for our reply, or use the contact form." };
+  }
+
   const token = randomBytes(32).toString("base64url");
   const profile = await getProfile();
-  const admin = createAdminClient();
   const { data: conversation, error } = await admin
     .from("chat_conversations")
     .insert({
       visitor_name: parsed.data.name,
       visitor_email: parsed.data.email,
       token_hash: hashToken(token),
+      origin_hash: origin,
       user_id: profile?.id ?? null,
     })
     .select("id")
     .single();
   if (error || !conversation) {
     console.error("[chat] could not start", error?.message);
-    return { state, error: "Your message was not sent. Please try again." };
+    return { state, error: notSent };
   }
-  await admin.from("chat_messages").insert({ conversation_id: conversation.id, sender: "visitor", body: parsed.data.body });
+  const { error: messageError } = await admin
+    .from("chat_messages")
+    .insert({ conversation_id: conversation.id, sender: "visitor", body: parsed.data.body });
+  if (messageError) {
+    console.error("[chat] could not save the first message", messageError.message);
+    await admin.from("chat_conversations").delete().eq("id", conversation.id);
+    return { state, error: notSent };
+  }
 
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,
@@ -117,7 +157,13 @@ export async function startChat(formData: FormData): Promise<ChatResult> {
     maxAge: 60 * 60 * 24 * 180,
   });
 
-  await notifyTeam(
+  // Under a flood of new chats, stop emailing the team for each one.
+  const tenMinutesAgo = new Date(Date.now() - 10 * 60_000).toISOString();
+  const { count: recentOverall } = await admin
+    .from("chat_conversations")
+    .select("id", { count: "exact", head: true })
+    .gte("created_at", tenMinutesAgo);
+  if ((recentOverall ?? 0) <= MAX_NOTIFICATIONS_PER_10_MIN) await notifyTeam(
     `New chat from ${parsed.data.name}`,
     [`${parsed.data.name} (${parsed.data.email}) wrote:`, "", parsed.data.body, "", `Reply in the admin area: ${siteUrl}/admin/chat?c=${conversation.id}`],
     parsed.data.email,
@@ -133,13 +179,18 @@ export async function sendChatMessage(formData: FormData): Promise<ChatResult> {
   const state: ChatState = { status: "open", name: conversation.visitor_name, messages };
   if (!body.success) return { state, error: "Type a message of up to 2,000 characters." };
 
-  const tenMinutesAgo = Date.now() - 10 * 60_000;
-  const recent = messages.filter((m) => m.sender === "visitor" && new Date(m.created_at).getTime() > tenMinutesAgo);
-  if (recent.length >= MAX_MESSAGES_PER_10_MIN) {
+  const admin = createAdminClient();
+  const { count: recent } = await admin
+    .from("chat_messages")
+    .select("id", { count: "exact", head: true })
+    .eq("conversation_id", conversation.id)
+    .eq("sender", "visitor")
+    .gte("created_at", new Date(Date.now() - 10 * 60_000).toISOString());
+  if ((recent ?? 0) >= MAX_MESSAGES_PER_10_MIN) {
     return { state, error: "You have sent a lot of messages. Please wait for a reply." };
   }
 
-  const { error } = await createAdminClient()
+  const { error } = await admin
     .from("chat_messages")
     .insert({ conversation_id: conversation.id, sender: "visitor", body: body.data });
   if (error) return { state, error: "Your message was not sent. Please try again." };

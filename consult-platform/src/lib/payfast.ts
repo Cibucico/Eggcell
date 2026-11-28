@@ -86,15 +86,20 @@ export type ItnResult =
 export async function verifyItn(rawBody: string): Promise<ItnResult> {
   if (!isPayfastConfigured) return { ok: false, reason: "not configured" };
 
-  const pairs: [string, string][] = rawBody
-    .split("&")
-    .filter(Boolean)
-    .map((part) => {
-      const i = part.indexOf("=");
-      const key = i === -1 ? part : part.slice(0, i);
-      const value = i === -1 ? "" : part.slice(i + 1);
-      return [decodeURIComponent(key), decodeURIComponent(value.replace(/\+/g, " "))];
-    });
+  let pairs: [string, string][];
+  try {
+    pairs = rawBody
+      .split("&")
+      .filter(Boolean)
+      .map((part) => {
+        const i = part.indexOf("=");
+        const key = i === -1 ? part : part.slice(0, i);
+        const value = i === -1 ? "" : part.slice(i + 1);
+        return [decodeURIComponent(key), decodeURIComponent(value.replace(/\+/g, " "))];
+      });
+  } catch {
+    return { ok: false, reason: "malformed body" };
+  }
   const data = new Map(pairs);
   const received = data.get("signature") ?? "";
 

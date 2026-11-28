@@ -164,8 +164,12 @@ export function parseResourceForm(resource: Resource, formData: FormData): Parse
     if (main.kind === "percent" && (value < 1 || value > 100)) {
       fieldErrors.value = "A percentage must be between 1 and 100";
     } else if (main.kind === "amount") {
-      if (value < 1) fieldErrors.value = "Enter the rand amount to take off";
-      else main.value = value * 100;
+      // Rand amounts keep their cents: re-read the typed value as money.
+      const rand = Number(String(formData.get("value") ?? "").replace(/\s/g, "").replace(",", "."));
+      const cents = Math.round(rand * 100);
+      if (!Number.isFinite(rand) || cents < 100) fieldErrors.value = "Enter the rand amount to take off, at least R1";
+      else if (cents > 2_000_000_000) fieldErrors.value = "That amount is too large";
+      else main.value = cents;
     }
   }
   if (resource.key === "live-sessions" && main.duration_minutes === 0) {

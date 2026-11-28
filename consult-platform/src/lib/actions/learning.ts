@@ -78,6 +78,8 @@ export async function registerForLiveSession(formData: FormData) {
     redirect(`/live/${sessionSlug}?error=${reason ?? "failed"}`);
   }
   updateTag("live_sessions");
+  // Members registering from the meeting room go straight into the room.
+  if (formData.get("next") === "room") redirect(`/meeting-room/${sessionSlug}`);
   redirect(`/live/${sessionSlug}?registered=1`);
 }
 
@@ -86,6 +88,9 @@ export async function cancelLiveRegistration(formData: FormData) {
   const sessionId = uuid.parse(formData.get("session_id"));
   const user = await requireUser(`/live/${sessionSlug}`);
   const supabase = await createClient();
+  // Paid seats cannot be cancelled here (the database refuses too).
+  const { data: session } = await supabase.from("live_sessions").select("price_cents").eq("id", sessionId).maybeSingle();
+  if (!session || session.price_cents > 0) redirect(`/live/${sessionSlug}`);
   await supabase
     .from("live_registrations")
     .delete()

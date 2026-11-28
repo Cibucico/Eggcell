@@ -89,7 +89,14 @@ async function checkIdForSignUp(
     console.error("[verification]", (err as Error).message);
     return { error: { status: "error", message: ID_MESSAGES.unavailable } };
   }
-  const { data: existing, error } = await createAdminClient()
+  let admin: ReturnType<typeof createAdminClient>;
+  try {
+    admin = createAdminClient();
+  } catch (err) {
+    console.error("[verification]", (err as Error).message);
+    return { error: { status: "error", message: ID_MESSAGES.unavailable } };
+  }
+  const { data: existing, error } = await admin
     .from("profiles")
     .select("id")
     .eq("id_number_hash", hash)
@@ -101,7 +108,15 @@ async function checkIdForSignUp(
 
 /** Records the check against an account and puts it in the approval queue. */
 async function markPending(userId: string, check: { hash: string | null; note: string }, name: string, email: string) {
-  const { error } = await createAdminClient()
+  let admin: ReturnType<typeof createAdminClient>;
+  try {
+    admin = createAdminClient();
+  } catch (err) {
+    // The account still exists; she can ask for approval again from her account page.
+    console.error("[verification]", (err as Error).message);
+    return false;
+  }
+  const { error } = await admin
     .from("profiles")
     .update({
       ...(check.hash ? { id_number_hash: check.hash } : {}),

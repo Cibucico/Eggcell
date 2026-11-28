@@ -86,4 +86,23 @@ reset role;
 -- The ID hash is unique, so one ID number cannot open two accounts.
 update public.profiles set id_number_hash = 'same-hash' where id = '22222222-2222-4222-8222-222222222222';
 select pg_temp.fails($$update public.profiles set id_number_hash = 'same-hash' where id = '33333333-3333-4333-8333-333333333333'$$, 'one ID number cannot open two accounts');
+-- ---- bug fixes: discount uses held by pending orders, paid seats --------
+reset role;
+insert into public.discount_codes (code, kind, value, max_uses) values ('ONLYONE', 'percent', 10, 1);
+update public.live_sessions set price_cents = 20000, capacity = null, starts_at = now() + interval '3 days', published = true
+  where slug = (select slug from public.live_sessions order by slug limit 1);
+set role service_role;
+select public.create_order('11111111-1111-4111-8111-111111111111', 'live_session',
+  (select id from public.live_sessions where price_cents = 20000 limit 1), 'ONLYONE');
+select pg_temp.fails($$select public.create_order('44444444-4444-4444-8444-444444444444', 'live_session', (select id from public.live_sessions where price_cents = 20000 limit 1), 'ONLYONE')$$,
+  'a pending order holds the last use of a limited code');
+select public.complete_order((select id from public.orders where discount_code_id = (select id from public.discount_codes where code = 'ONLYONE')), 'pf-x');
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', false);
+delete from public.live_registrations where session_id = (select id from public.live_sessions where price_cents = 20000 limit 1);
+reset role;
+select pg_temp.expect((select count(*) = 1 from public.live_registrations r join public.live_sessions s on s.id = r.session_id
+  where s.price_cents = 20000 and r.user_id = '11111111-1111-4111-8111-111111111111'), 'a member cannot cancel a paid seat');
+
 \echo ALL TOOLKIT, VERIFICATION AND CHAT TESTS PASSED

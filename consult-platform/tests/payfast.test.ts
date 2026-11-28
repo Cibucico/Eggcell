@@ -132,6 +132,11 @@ describe("verifyItn", () => {
     expect((await verifyItn(itnBody(goodItn))).ok).toBe(false);
   });
 
+  it("rejects a notification with broken encoding instead of crashing", async () => {
+    payfastSays("VALID");
+    expect(await verifyItn("amount_gross=%ZZ&m_payment_id=x")).toEqual({ ok: false, reason: "malformed body" });
+  });
+
   it("converts amounts to cents without rounding errors", async () => {
     payfastSays("VALID");
     const result = await verifyItn(itnBody({ ...goodItn, amount_gross: "1499.99" }));
