@@ -200,12 +200,11 @@ export const inkqubo: BrandConfig = {
     },
   },
   stats: [],
+  // The client's own About Us text, word for word. Do not edit it.
   about: {
-    headline: "A space for women to _rise_, build and lead",
+    headline: "A space for women to _rise_ build and lead.",
     paragraphs: [
-      "We believe women deserve more than a seat at the table; they deserve the opportunity to build the table.",
-      "Born from the need to create greater entrepreneurial opportunities for women in South Africa, we are a platform dedicated to connecting, equipping and empowering women in business.",
-      "We exist to challenge the barriers that have historically marginalised women in entrepreneurship and create a space where knowledge, opportunity and collaboration thrive.",
+      "We believe women deserve more than a seat at the table , they deserve the opportunity to build the table. Born from the need to create greater entrepreneurial opportunities for women in South Africa, we are a platform dedicated to connecting, equipping and empowering women in business. We exist to challenge the barriers that have historically marginalised women in entrepreneurship and create a space where knowledge, opportunity and collaboration thrive.",
     ],
     values: [
       {
@@ -218,11 +217,11 @@ export const inkqubo: BrandConfig = {
       },
       {
         title: "Our Purpose",
-        text: "We bring women together through business education, consultation, collaboration and networking, because when women have access to the right knowledge, resources and connections, possibilities become limitless.",
+        text: "We bring women together through business education, consultation, collaboration and networking  because when women have access to the right knowledge, resources and connections, possibilities become limitless.",
       },
     ],
     audience: {
-      title: "Who we serve",
+      title: "Who We Serve",
       text: "From aspiring businesswomen and start-up founders to established entrepreneurs and business owners, we create space for every woman ready to turn her ambition into impact.",
     },
   },

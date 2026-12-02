@@ -78,11 +78,11 @@ export async function CommunityHome() {
       {/* One warm statement; the full story, mission and vision live on the About page. */}
       <Section tone="surface" id="about">
         <div className="mx-auto max-w-3xl text-center">
-          <Eyebrow>About us</Eyebrow>
-          <p className="font-heading mt-6 text-3xl font-medium leading-snug tracking-tight sm:text-[2.6rem] sm:leading-tight">
-            {brand.about.paragraphs[0]}
-          </p>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted">{brand.about.paragraphs[1]}</p>
+          <Eyebrow>About Us</Eyebrow>
+          <h2 className="mt-6 text-3xl font-medium leading-tight tracking-tight sm:text-[2.6rem]">
+            <Accent text={brand.about.headline} />
+          </h2>
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted">{brand.about.paragraphs[0]}</p>
           <Link href="/about" className="mt-8 inline-flex items-center gap-2 font-semibold text-primary">
             Our story
             <ArrowRight className="h-4 w-4" aria-hidden />

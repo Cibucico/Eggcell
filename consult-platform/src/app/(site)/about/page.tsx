@@ -23,12 +23,21 @@ export default async function AboutPage() {
   const [team, services] = await Promise.all([getTeam(), getServices()]);
   return (
     <>
-      <PageHeader eyebrow="About us" title={brand.about.headline} />
+      <PageHeader eyebrow="About Us" title={brand.about.headline} />
       <Section>
         <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:items-center">
           <div className="space-y-5 text-lg leading-relaxed text-muted">
             {brand.about.paragraphs.map((p, i) => (
-              <p key={p} className={i === 0 ? "font-heading text-2xl leading-snug text-ink sm:text-3xl" : undefined}>
+              <p
+                key={p}
+                className={
+                  brand.about.paragraphs.length === 1
+                    ? "text-xl leading-relaxed text-ink sm:text-[1.35rem]"
+                    : i === 0
+                      ? "font-heading text-2xl leading-snug text-ink sm:text-3xl"
+                      : undefined
+                }
+              >
                 {p}
               </p>
             ))}
