@@ -10,8 +10,15 @@ export const brands: Record<string, BrandConfig> = { inkqubo, meridian, umoja, a
  * The active brand. One deployment serves one brand, chosen at build time
  * with NEXT_PUBLIC_BRAND. To onboard a client: add a preset, set the env var.
  */
-export const brand: BrandConfig =
-  brands[process.env.NEXT_PUBLIC_BRAND ?? ""] ?? inkqubo;
+const baseBrand: BrandConfig = brands[process.env.NEXT_PUBLIC_BRAND ?? ""] ?? inkqubo;
+
+/** The chosen theme: NEXT_PUBLIC_THEME by key, else the brand's first option. */
+const chosenTheme =
+  baseBrand.themeOptions?.find((t) => t.key === process.env.NEXT_PUBLIC_THEME) ??
+  baseBrand.themeOptions?.[0];
+
+export const brand: BrandConfig = chosenTheme ? { ...baseBrand, theme: chosenTheme.theme } : baseBrand;
+export const activeThemeKey = chosenTheme?.key;
 
 export const siteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL ??
@@ -29,6 +36,7 @@ export function themeVars(theme = brand.theme): CSSProperties {
     "--brand-deep-fg": theme.deepForeground,
     "--brand-accent": theme.accent,
     "--brand-accent-fg": theme.accentForeground,
+    "--brand-highlight": theme.highlight ?? theme.accent,
     "--brand-bg": theme.background,
     "--brand-surface": theme.surface,
     "--brand-ink": theme.ink,

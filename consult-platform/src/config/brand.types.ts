@@ -24,6 +24,19 @@ export type BrandTheme = {
   radius: string;
   /** Heading typeface. */
   headingFont: "serif" | "sans";
+  /**
+   * Colour of italic highlight words in headings on light pages, when the
+   * accent is too pale to read there. Defaults to the accent.
+   */
+  highlight?: string;
+};
+
+export type ThemeOption = {
+  key: string;
+  name: string;
+  /** One line on the feel of the theme, shown in the theme picker. */
+  description: string;
+  theme: BrandTheme;
 };
 
 export type BrandConfig = {
@@ -111,6 +124,11 @@ export type BrandConfig = {
   };
   /** Extra decorative colours from the brand palette. */
   palette?: string[];
+  /**
+   * Alternative looks the client can choose between. The first is the
+   * default unless NEXT_PUBLIC_THEME names another by key.
+   */
+  themeOptions?: ThemeOption[];
   hero: {
     eyebrow: string;
     /** Wrap words in _underscores_ to set them in the accent italic. */

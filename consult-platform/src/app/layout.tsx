@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist } from "next/font/google";
-import { brand, siteUrl, themeVars } from "@/config/brand";
+import { activeThemeKey, brand, siteUrl, themeVars } from "@/config/brand";
+import { ThemePicker, type PickerTheme } from "@/components/site/theme-picker";
 import { isSupabaseConfigured } from "@/lib/env";
+import { THEME_STORAGE_KEY } from "@/lib/theme";
 import "./globals.css";
 
 const sans = Geist({ variable: "--font-sans", subsets: ["latin"] });
@@ -44,13 +46,46 @@ export const viewport: Viewport = {
   themeColor: brand.theme.deep,
 };
 
+/**
+ * The theme picker is for choosing a look: it shows on the prototype, or on a
+ * live site with NEXT_PUBLIC_THEME_PICKER=1.
+ */
+const showThemePicker =
+  (brand.themeOptions?.length ?? 0) > 1 &&
+  (!isSupabaseConfigured || process.env.NEXT_PUBLIC_THEME_PICKER === "1");
+
+const pickerThemes: PickerTheme[] = showThemePicker
+  ? brand.themeOptions!.map((option) => ({
+      key: option.key,
+      name: option.name,
+      description: option.description,
+      vars: themeVars(option.theme) as Record<string, string>,
+      swatches: [option.theme.deep, option.theme.primary, option.theme.accent, option.theme.surface],
+      headingFont:
+        option.theme.headingFont === "serif" ? "var(--font-serif), Georgia, serif" : "var(--font-sans), system-ui, sans-serif",
+      radius: option.theme.radius,
+    }))
+  : [];
+
+/** Applies a theme chosen in the picker before the page paints, so it never flashes. */
+const themeScript = showThemePicker
+  ? `try{var t=${JSON.stringify(Object.fromEntries(pickerThemes.map((t) => [t.key, t.vars])))}[localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})];if(t){var s=document.documentElement.style;for(var k in t)s.setProperty(k,t[k]);}}catch(e){}`
+  : "";
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-ZA"
       className={`${sans.variable} ${serif.variable} h-full antialiased`}
       style={themeVars()}
+      // The theme script may change the colours before React loads.
+      suppressHydrationWarning={showThemePicker}
     >
+      {showThemePicker && (
+        <head>
+          <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        </head>
+      )}
       <body className="flex min-h-full flex-col">
         <a
           href="#main"
@@ -59,6 +94,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         {children}
+        {showThemePicker && <ThemePicker themes={pickerThemes} defaultKey={activeThemeKey ?? pickerThemes[0].key} />}
       </body>
     </html>
   );
