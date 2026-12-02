@@ -1,13 +1,11 @@
 import Link from "next/link";
 import { accountIncludes, brand } from "@/config/brand";
 import { Logo } from "@/components/site/logo";
-import { PreviewBanner } from "@/components/site/preview-banner";
 import { HeroPattern } from "@/components/ui/primitives";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <PreviewBanner />
       <main id="main" className="grid flex-1 lg:grid-cols-2">
         <div className="relative hidden overflow-hidden bg-deep p-12 text-deep-fg lg:flex lg:flex-col lg:justify-between">
           <HeroPattern />
