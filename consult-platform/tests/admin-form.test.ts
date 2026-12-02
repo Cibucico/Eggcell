@@ -1,4 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// These checks cover prices and discount codes, so they use a brand that takes payments.
+vi.hoisted(() => {
+  process.env.NEXT_PUBLIC_BRAND = "meridian";
+});
 import { parseResourceForm, toFormValue } from "@/lib/admin/form";
 import { getResource } from "@/lib/admin/resources";
 
