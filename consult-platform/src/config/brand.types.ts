@@ -92,6 +92,11 @@ export type BrandConfig = {
     liveChat: boolean;
     /** Sign-up is for women, with admin approval before members-only features. */
     womenOnly: boolean;
+    /**
+     * Online payments: prices, checkout, consultation deposits, discount codes
+     * and the payments area in admin. Off means everything is free.
+     */
+    payments: boolean;
   };
   /**
    * How women-only sign-up checks gender before admin approval:

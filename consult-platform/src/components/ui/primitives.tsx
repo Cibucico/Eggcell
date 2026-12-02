@@ -24,11 +24,14 @@ export function Section({
   className,
   tone = "default",
   id,
+  pattern = false,
 }: {
   children: ReactNode;
   className?: string;
   tone?: "default" | "surface" | "deep";
   id?: string;
+  /** Soft glows and rings behind the whole section (for deep sections). */
+  pattern?: boolean;
 }) {
   return (
     <section
@@ -40,6 +43,7 @@ export function Section({
         className,
       )}
     >
+      {pattern && <HeroPattern />}
       <div className="container-page relative">{children}</div>
     </section>
   );

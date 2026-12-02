@@ -45,6 +45,7 @@ export const meridian: BrandConfig = {
     meetingRoom: false,
     liveChat: false,
     womenOnly: false,
+    payments: true,
     training: true,
     investors: true,
     booking: true,

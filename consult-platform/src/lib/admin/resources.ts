@@ -340,9 +340,15 @@ export const resources: Resource[] = [
 ];
 
 /** Resources that apply to this brand's features. */
-export const activeResources = resources.filter(
-  (r) => !r.features || r.features.some((f) => brand.features[f]),
-);
+const PAYMENT_FIELDS = new Set(["price_cents", "price_from_cents", "booking_deposit_cents"]);
+
+export const activeResources = resources
+  .filter((r) => !r.features || r.features.some((f) => brand.features[f]))
+  .filter((r) => brand.features.payments || r.key !== "discounts")
+  // Without payments, price and deposit fields are hidden and stay at 0.
+  .map((r) =>
+    brand.features.payments ? r : { ...r, fields: r.fields.filter((f) => !PAYMENT_FIELDS.has(f.name)) },
+  );
 
 export function getResource(key: string): Resource | undefined {
   return activeResources.find((r) => r.key === key);

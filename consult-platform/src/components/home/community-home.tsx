@@ -75,41 +75,24 @@ export async function CommunityHome() {
       </section>
 
       {/* --------------------------------------------------------------- About */}
+      {/* One warm statement; the full story, mission and vision live on the About page. */}
       <Section tone="surface" id="about">
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-start">
-          <div>
-            <Eyebrow>About us</Eyebrow>
-            <p className="font-heading mt-5 text-3xl font-medium leading-snug tracking-tight sm:text-4xl">
-              {brand.about.paragraphs[0]}
-            </p>
-            <div className="mt-6 space-y-4 text-lg leading-relaxed text-muted">
-              {brand.about.paragraphs.slice(1).map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </div>
-            <Link href="/about" className="mt-8 inline-flex items-center gap-2 font-semibold text-primary">
-              More about us
-              <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
-          </div>
-          <ul className="grid gap-4">
-            {brand.about.values.map((value, i) => (
-              <li key={value.title} className="rounded-brand border border-line bg-bg p-6">
-                <p className="flex items-center gap-3">
-                  <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: `var(--brand-palette-${(i % 5) + 2})` }} />
-                  <span className="font-heading text-xl font-medium">{value.title}</span>
-                </p>
-                <p className="mt-2 leading-relaxed text-muted">{value.text}</p>
-              </li>
-            ))}
-          </ul>
+        <div className="mx-auto max-w-3xl text-center">
+          <Eyebrow>About us</Eyebrow>
+          <p className="font-heading mt-6 text-3xl font-medium leading-snug tracking-tight sm:text-[2.6rem] sm:leading-tight">
+            {brand.about.paragraphs[0]}
+          </p>
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted">{brand.about.paragraphs[1]}</p>
+          <Link href="/about" className="mt-8 inline-flex items-center gap-2 font-semibold text-primary">
+            Our story
+            <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
         </div>
       </Section>
 
       {/* -------------------------------------------------------- Why we exist */}
       {brand.problem && (
-        <Section tone="deep">
-          <HeroPattern />
+        <Section tone="deep" pattern>
           <div className="relative grid gap-12 lg:grid-cols-2 lg:items-center">
             <div>
               <h2 className="text-4xl font-medium leading-tight tracking-tight sm:text-5xl">

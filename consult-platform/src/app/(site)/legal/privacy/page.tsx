@@ -50,11 +50,13 @@ export default function PrivacyPage() {
           <strong>Chat:</strong> if you use the chat on our website, your name, email address and the
           messages you send, so that we can reply.
         </li>
-        <li>
-          <strong>Payments:</strong> a record of what you bought and the amount. Card and bank
-          details are entered on our payment provider’s secure page and are never seen or stored
-          by us.
-        </li>
+        {brand.features.payments && (
+          <li>
+            <strong>Payments:</strong> a record of what you bought and the amount. Card and bank
+            details are entered on our payment provider’s secure page and are never seen or stored
+            by us.
+          </li>
+        )}
         <li>
           <strong>Investor interest:</strong> your name, contact details, organisation and the
           information you choose to share.
@@ -68,8 +70,8 @@ export default function PrivacyPage() {
       <h2>Why we use it</h2>
       <ul>
         <li>To respond to your enquiry and arrange consultations you request.</li>
-        <li>To provide the courses you enrol in and issue certificates.</li>
-        <li>To process payments and keep the financial records the law requires.</li>
+        {brand.features.training && <li>To provide the courses you enrol in and issue certificates.</li>}
+        {brand.features.payments && <li>To process payments and keep the financial records the law requires.</li>}
         <li>To keep the website secure and working.</li>
       </ul>
       <p>
@@ -80,7 +82,7 @@ export default function PrivacyPage() {
       <h2>Who we share it with</h2>
       <p>
         We do not sell personal information. We share it only with service providers who help us
-        run this website, such as our hosting, database, email and payment providers, and only as
+        run this website, such as our hosting, database{brand.features.payments ? ", email and payment" : " and email"} providers, and only as
         far as they need it to provide that service. Some of these providers store data outside
         South Africa. Where that happens we rely on providers that offer protection comparable
         to POPIA.

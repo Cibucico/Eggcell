@@ -46,8 +46,12 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
           {
             title: "Business",
             items: [
-              { href: "/admin/orders", label: "Payments" },
-              { href: "/admin/content/discounts", label: "Discount codes" },
+              ...(brand.features.payments
+                ? [
+                    { href: "/admin/orders", label: "Payments" },
+                    { href: "/admin/content/discounts", label: "Discount codes" },
+                  ]
+                : []),
               { href: "/admin/users", label: brand.features.womenOnly ? "Members" : "Users" },
             ],
           },

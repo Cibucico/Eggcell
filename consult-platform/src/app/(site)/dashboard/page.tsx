@@ -206,7 +206,7 @@ async function Dashboard({
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
                     <BookingBadge status={b.status} />
-                    {b.deposit_cents > 0 &&
+                    {brand.features.payments && b.deposit_cents > 0 &&
                       (b.deposit_paid_at ? (
                         <Badge tone="success">Deposit paid</Badge>
                       ) : (

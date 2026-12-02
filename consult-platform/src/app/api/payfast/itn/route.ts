@@ -1,3 +1,4 @@
+import { brand } from "@/config/brand";
 import { z } from "zod";
 import { verifyItn } from "@/lib/payfast";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -9,6 +10,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * anything that fails verification is rejected.
  */
 export async function POST(request: Request) {
+  if (!brand.features.payments) return new Response("Not found", { status: 404 });
   const raw = await request.text();
   const itn = await verifyItn(raw);
   if (!itn.ok) {

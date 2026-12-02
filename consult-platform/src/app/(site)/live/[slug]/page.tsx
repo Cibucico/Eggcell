@@ -66,9 +66,11 @@ export default async function LiveSessionPage({ params, searchParams }: PageProp
               <Detail icon={<Video className="h-5 w-5" aria-hidden />} label="Where">
                 Online, on {session.platform}
               </Detail>
-              <Detail icon={<Ticket className="h-5 w-5" aria-hidden />} label="Price">
-                {formatPrice(session.price_cents)}
-              </Detail>
+              {brand.features.payments && (
+                <Detail icon={<Ticket className="h-5 w-5" aria-hidden />} label="Price">
+                  {formatPrice(session.price_cents)}
+                </Detail>
+              )}
               {session.places_left != null && (
                 <Detail icon={<Users className="h-5 w-5" aria-hidden />} label="Places">
                   {session.places_left === 0 ? "Fully booked" : `${session.places_left} left`}

@@ -23,8 +23,8 @@ export default function TermsPage() {
       <p>
         Information on this website is general in nature and is not professional advice for your
         specific circumstances. Consulting work is carried out under a separate written
-        engagement agreement, which sets out the scope, fees and terms for that work. Prices
-        shown on the website are indicative starting prices and exclude VAT.
+        engagement agreement, which sets out the scope, fees and terms for that work.
+        {features.payments && " Prices shown on the website are indicative starting prices and exclude VAT."}
       </p>
 
       {features.training && (

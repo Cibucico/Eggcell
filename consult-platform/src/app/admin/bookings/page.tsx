@@ -48,7 +48,7 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
                 ["Topic", (row.service as { title: string } | null)?.title],
                 [
                   "Deposit",
-                  row.deposit_cents > 0
+                  brand.features.payments && row.deposit_cents > 0
                     ? `${formatMoney(row.deposit_cents)} · ${row.deposit_paid_at ? "paid" : "not paid yet"}`
                     : null,
                 ],

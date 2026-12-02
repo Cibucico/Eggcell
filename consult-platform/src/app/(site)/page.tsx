@@ -103,8 +103,7 @@ export default async function HomePage() {
 
       {/* ------------------------------------------------------------ Training */}
       {featuredCourses.length > 0 && (
-        <Section tone="deep">
-          <HeroPattern />
+        <Section tone="deep" pattern>
           <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <SectionHeading
               eyebrow="Training"

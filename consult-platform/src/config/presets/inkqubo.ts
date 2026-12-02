@@ -155,6 +155,8 @@ export const inkqubo: BrandConfig = {
     meetingRoom: true,
     liveChat: true,
     womenOnly: true,
+    // Out of scope for now: everything on the site is free.
+    payments: false,
   },
   headerLayout: "centered",
   // For now members choose their gender at sign-up; switch to "sa-id" to

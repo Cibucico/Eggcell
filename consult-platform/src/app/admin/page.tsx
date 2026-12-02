@@ -48,7 +48,9 @@ export default async function AdminHome() {
         ...(f.training
           ? [{ label: "Course enrolments", value: overview.active_enrolments, href: "/admin/orders", icon: GraduationCap }]
           : []),
-        { label: "Sales, last 30 days", value: formatMoney(overview.revenue_30d_cents), href: "/admin/orders", icon: Wallet },
+        ...(f.payments
+          ? [{ label: "Sales, last 30 days", value: formatMoney(overview.revenue_30d_cents), href: "/admin/orders", icon: Wallet }]
+          : []),
       ]
     : [];
 
@@ -74,20 +76,22 @@ export default async function AdminHome() {
               </li>
             ))}
           </ul>
-          {overview && (
+          {overview && f.payments && (
             <p className="mt-4 text-sm text-muted">Total sales to date: {formatMoney(overview.revenue_cents)}</p>
           )}
 
           <Panel className="mt-8 p-5">
             <h2 className="text-lg font-semibold">Setup status</h2>
             <ul className="mt-3 space-y-2 text-sm">
-              <Status ok={isPayfastConfigured} label="Online payments (PayFast)">
-                {isPayfastConfigured
-                  ? payfastSandbox
-                    ? "Connected in test mode. No real money is taken yet."
-                    : "Connected and taking real payments."
-                  : "Not connected. Checkout shows “under construction” for paid items."}
-              </Status>
+              {f.payments && (
+                <Status ok={isPayfastConfigured} label="Online payments (PayFast)">
+                  {isPayfastConfigured
+                    ? payfastSandbox
+                      ? "Connected in test mode. No real money is taken yet."
+                      : "Connected and taking real payments."
+                    : "Not connected. Checkout shows “under construction” for paid items."}
+                </Status>
+              )}
               <Status ok={Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM)} label="Notification emails">
                 {process.env.RESEND_API_KEY && process.env.EMAIL_FROM
                   ? "Connected."

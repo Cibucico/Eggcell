@@ -1,3 +1,4 @@
+import { brand } from "@/config/brand";
 import { CalendarDays, Clock, Users, Video } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/primitives";
@@ -16,7 +17,9 @@ export function LiveSessionCard({ session }: { session: LiveSessionListing }) {
           <Video className="h-3 w-3" aria-hidden />
           Live on {session.platform}
         </Badge>
-        <Badge tone={session.price_cents === 0 ? "success" : "neutral"}>{formatPrice(session.price_cents)}</Badge>
+        {brand.features.payments && (
+          <Badge tone={session.price_cents === 0 ? "success" : "neutral"}>{formatPrice(session.price_cents)}</Badge>
+        )}
         {full && <Badge tone="danger">Fully booked</Badge>}
       </div>
       <h3 className="mt-4 text-xl font-semibold leading-snug">{session.title}</h3>

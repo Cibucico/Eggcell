@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { brand } from "@/config/brand";
 import { AdminHeader, Panel } from "@/components/admin/ui";
 import { Badge, EmptyState } from "@/components/ui/primitives";
 import { requireAdmin } from "@/lib/auth";
@@ -8,6 +10,7 @@ const tones = { paid: "success", pending: "accent", failed: "danger", cancelled:
 const kinds = { course: "Course", live_session: "Live session", consultation: "Consultation deposit" } as const;
 
 export default async function OrdersPage() {
+  if (!brand.features.payments) notFound();
   await requireAdmin();
   const supabase = await createClient();
   const { data, error } = await supabase

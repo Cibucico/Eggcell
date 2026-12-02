@@ -105,6 +105,7 @@ export async function submitBooking(_prev: ActionState, formData: FormData): Pro
       .maybeSingle();
     depositCents = service?.booking_deposit_cents ?? 0;
   }
+  if (!brand.features.payments) depositCents = 0;
   if (depositCents > 0 && !user) {
     return {
       status: "error",
