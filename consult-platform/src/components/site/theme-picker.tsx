@@ -125,10 +125,11 @@ export function ThemePicker({ themes, defaultKey }: { themes: PickerTheme[]; def
         onClick={toggle}
         aria-expanded={open}
         aria-controls="theme-panel"
-        className="flex items-center gap-2 rounded-full border border-line bg-bg px-4 py-3 text-sm font-semibold text-ink shadow-lg hover:bg-surface"
+        aria-label="Themes"
+        className="flex items-center gap-2 rounded-full border border-line bg-bg p-3 text-sm font-semibold text-ink shadow-lg hover:bg-surface sm:px-4"
       >
-        <Palette className="h-4 w-4 text-primary" aria-hidden />
-        Themes
+        <Palette className="h-5 w-5 text-primary sm:h-4 sm:w-4" aria-hidden />
+        <span className="hidden sm:inline">Themes</span>
       </button>
     </div>
   );
