@@ -42,24 +42,20 @@ export async function CommunityHome() {
             <Accent text={brand.hero.headline} />
           </h1>
 
-          <div className="animate-rise relative mt-4 w-full max-w-[28rem] sm:max-w-[36rem]" style={{ animationDelay: "160ms" }}>
-            {/* The painting fades softly into the page instead of sitting in a frame. */}
+          <div className="animate-rise relative mt-10 w-full max-w-[22rem] sm:max-w-[28rem]" style={{ animationDelay: "160ms" }}>
+            {/* The painting shown whole, as supplied, centred under the headline. */}
             <Image
               src={image.src}
               alt={image.alt}
               width={image.width}
               height={image.height}
               priority
-              sizes="(min-width: 640px) 36rem, 100vw"
-              className="aspect-square w-full object-cover"
-              style={{
-                maskImage: "radial-gradient(ellipse 50% 50% at 50% 45%, #000 40%, rgba(0,0,0,0.6) 62%, transparent 82%)",
-                WebkitMaskImage: "radial-gradient(ellipse 50% 50% at 50% 45%, #000 40%, rgba(0,0,0,0.6) 62%, transparent 82%)",
-              }}
+              sizes="(min-width: 640px) 28rem, 22rem"
+              className="aspect-square w-full rounded-brand object-cover shadow-2xl shadow-black/40"
             />
           </div>
 
-          <p className="animate-rise -mt-6 max-w-2xl text-lg leading-relaxed text-deep-fg/80" style={{ animationDelay: "240ms" }}>
+          <p className="animate-rise mt-10 max-w-2xl text-lg leading-relaxed text-deep-fg/80" style={{ animationDelay: "240ms" }}>
             {brand.hero.subheadline}
           </p>
           <div className="animate-rise mt-8 flex flex-wrap justify-center gap-3" style={{ animationDelay: "300ms" }}>
