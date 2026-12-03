@@ -6,7 +6,7 @@ import { brand, TOOLKIT_CATEGORIES } from "@/config/brand";
 import { EnquiryForm } from "@/components/forms/lead-forms";
 import { categoryColor } from "@/components/toolkit/parts";
 import { ButtonLink } from "@/components/ui/button";
-import { Accent, Eyebrow, HeroPattern, Section, SectionHeading } from "@/components/ui/primitives";
+import { Accent, Eyebrow, Section, SectionHeading } from "@/components/ui/primitives";
 import { getServices, getUpcomingLiveSessions, getToolkitArticles } from "@/lib/data/content";
 import { formatSessionTime } from "@/lib/utils";
 

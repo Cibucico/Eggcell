@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Palette, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { announcePanelOpen, onOtherPanelOpen } from "@/lib/floating-panels";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
@@ -31,7 +32,12 @@ export function ThemePicker({ themes, defaultKey }: { themes: PickerTheme[]; def
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState(defaultKey);
 
+  const pathname = usePathname();
+
   useEffect(() => onOtherPanelOpen("themes", () => setOpen(false)), []);
+
+  // The admin area keeps the chosen theme but has no picker of its own.
+  if (pathname?.startsWith("/admin")) return null;
 
   const toggle = () => {
     if (!open) {
