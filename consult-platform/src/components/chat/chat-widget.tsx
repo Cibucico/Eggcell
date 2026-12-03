@@ -12,6 +12,7 @@ import {
   type ChatState,
 } from "@/lib/actions/chat";
 import { cn } from "@/lib/utils";
+import { announcePanelOpen, onOtherPanelOpen } from "@/lib/floating-panels";
 
 const timeFmt = new Intl.DateTimeFormat("en-ZA", {
   hour: "2-digit",
@@ -51,6 +52,8 @@ export function ChatWidget() {
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [messageCount]);
+
+  useEffect(() => onOtherPanelOpen("chat", () => setOpen(false)), []);
 
   useEffect(() => {
     if (!open) return;
@@ -224,7 +227,10 @@ export function ChatWidget() {
       <button
         type="button"
         onClick={() => {
-          if (!open) void refresh();
+          if (!open) {
+            void refresh();
+            announcePanelOpen("chat");
+          }
           setOpen(!open);
         }}
         aria-expanded={open}

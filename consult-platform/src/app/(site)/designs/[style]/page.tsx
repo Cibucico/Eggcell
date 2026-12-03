@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { BoldHome } from "@/components/concepts/bold";
 import { EditorialHome } from "@/components/concepts/editorial";
 import { SoftHome } from "@/components/concepts/soft";
+import { brand } from "@/config/brand";
 import { CONCEPTS } from "../concepts";
 
 export const metadata: Metadata = { title: "Design concept", robots: { index: false } };
@@ -16,6 +17,8 @@ export function generateStaticParams() {
 const views = { editorial: EditorialHome, soft: SoftHome, bold: BoldHome };
 
 export default async function ConceptPage({ params }: PageProps<"/designs/[style]">) {
+  // The concepts are built around the brand's hero picture.
+  if (!brand.hero.image) notFound();
   const { style } = await params;
   const index = CONCEPTS.findIndex((c) => c.slug === style);
   if (index === -1) notFound();

@@ -1,12 +1,15 @@
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { brand } from "@/config/brand";
 import { PageHeader, Section } from "@/components/ui/primitives";
 import { CONCEPTS } from "./concepts";
 
 export const metadata: Metadata = { title: "Design concepts", robots: { index: false } };
 
 export default function DesignsPage() {
+  if (!brand.hero.image) notFound();
   return (
     <>
       <PageHeader

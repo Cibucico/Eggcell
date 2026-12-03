@@ -80,7 +80,7 @@ async function register(page, user, gender = "woman") {
 
   await v.goto(`${BASE}/about`);
   check(await seen(v.locator('img[alt^="iNkqubo Consultancy logo"]')), "about shows the full logo");
-  for (const t of ["Our Mission", "Our Vision", "Our Purpose", "Who we serve"]) {
+  for (const t of ["Our Mission", "Our Vision", "Our Purpose", "Who We Serve"]) {
     check(await seen(v.getByText(t, { exact: true })), `about shows ${t}`);
   }
   check(await seen(v.locator("#contact form")), "about ends with the contact form");
