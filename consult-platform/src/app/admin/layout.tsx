@@ -83,7 +83,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
   const name = profile.full_name || profile.email;
 
   return (
-    <div className="flex min-h-screen flex-1 flex-col lg:flex-row">
+    <div data-admin className="flex min-h-screen flex-1 flex-col lg:flex-row">
       <aside className="bg-deep text-deep-fg lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col">
         <div className="flex items-center justify-between gap-3 px-4 py-4 lg:px-5 lg:py-6">
           <Logo inverse />

@@ -227,3 +227,8 @@ p {
     display: none !important;
   }
 }
+
+/* The admin area keeps the chosen theme but hides the theme picker. */
+body:has([data-admin]) [data-theme-picker] {
+  display: none;
+}
