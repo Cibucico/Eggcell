@@ -1,5 +1,7 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist } from "next/font/google";
+import { Suspense } from "react";
 import { activeThemeKey, brand, siteUrl, themeVars } from "@/config/brand";
 import { ThemePicker, type PickerTheme } from "@/components/site/theme-picker";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -95,6 +97,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         {children}
         {showThemePicker && <ThemePicker themes={pickerThemes} defaultKey={activeThemeKey ?? pickerThemes[0].key} />}
+        {/* Visitor counts (Vercel Web Analytics): no cookies, no personal data. */}
+        <Suspense fallback={null}>
+          <Analytics />
+        </Suspense>
       </body>
     </html>
   );

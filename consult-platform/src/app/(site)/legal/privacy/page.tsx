@@ -62,8 +62,9 @@ export default function PrivacyPage() {
           information you choose to share.
         </li>
         <li>
-          <strong>Technical data:</strong> essential cookies that keep you signed in. We do not
-          use advertising cookies.
+          <strong>Technical data:</strong> essential cookies that keep you signed in, and
+          anonymous visit counts (pages viewed, device type and country) that use no cookies and
+          cannot identify you. We do not use advertising cookies.
         </li>
       </ul>
 
