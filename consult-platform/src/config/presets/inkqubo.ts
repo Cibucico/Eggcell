@@ -157,6 +157,9 @@ export const inkqubo: BrandConfig = {
     womenOnly: true,
     // Out of scope for now: everything on the site is free.
     payments: false,
+    // Public site introduces the organisation; everything else is for
+    // signed-in, approved members (client feedback, December 2026).
+    membersArea: true,
   },
   headerLayout: "centered",
   // For now members choose their gender at sign-up; switch to "sa-id" to
@@ -164,8 +167,8 @@ export const inkqubo: BrandConfig = {
   womenVerification: "declaration",
   navOrder: ["/about", "/toolkit", "/meeting-room", "/investors", "/contact"],
   toolkit: {
-    label: "Toolkit",
-    headline: "Business know-how, _free_ to read and watch",
+    label: "Business Resources",
+    headline: "Business know-how, _ready_ when you are",
     intro:
       "Practical guidance on the three things every business runs on: operations, marketing and finance. Read the notes, watch the videos, then talk to us when you are ready.",
   },
@@ -190,8 +193,8 @@ export const inkqubo: BrandConfig = {
     headline: "A space for women to _rise_, build and lead",
     subheadline:
       "We connect, equip and empower women in business, through accessible business knowledge, expert guidance and meaningful connections.",
-    // The client supplied this painting. Confirm the licence allows
-    // commercial use before launch.
+    // TEMPORARY: the client has no permission to use this painting and will
+    // supply a replacement. Swap the file at public/brand/inkqubo/hero.jpg.
     image: {
       src: "/brand/inkqubo/hero.jpg",
       alt: "Painting of a woman in a bright orange, red and teal head wrap with gold hoop earrings.",
@@ -232,7 +235,7 @@ export const inkqubo: BrandConfig = {
     highlights: [
       {
         title: "Knowledge for everyone",
-        text: "A free business toolkit on operations, marketing and finance, in text and video.",
+        text: "Free business resources on operations, marketing and finance, in text and video.",
       },
       {
         title: "Guidance when it counts",

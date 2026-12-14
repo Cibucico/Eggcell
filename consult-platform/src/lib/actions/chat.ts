@@ -5,7 +5,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { brand, siteUrl } from "@/config/brand";
-import { getProfile, requireAdmin } from "@/lib/auth";
+import { getProfile, isApprovedMember, requireAdmin } from "@/lib/auth";
 import { notifyTeam, sendEmail } from "@/lib/email";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -30,7 +30,7 @@ const MAX_NOTIFICATIONS_PER_10_MIN = 20;
 export type ChatMessage = { id: string; sender: "visitor" | "staff"; body: string; created_at: string };
 export type ChatState =
   | { status: "off" }
-  | { status: "new"; prefill: { name: string; email: string } }
+  | { status: "new"; prefill: { name: string; email: string }; member?: boolean }
   | { status: "open"; name: string; messages: ChatMessage[] };
 export type ChatResult = { state: ChatState; error?: string };
 
@@ -38,13 +38,34 @@ const hashToken = (token: string) => createHash("sha256").update(token).digest("
 
 async function currentConversation() {
   const token = (await cookies()).get(COOKIE)?.value;
-  if (!token || token.length < 20) return null;
+  if (token && token.length >= 20) {
+    const { data } = await createAdminClient()
+      .from("chat_conversations")
+      .select("id, visitor_name, visitor_email")
+      .eq("token_hash", hashToken(token))
+      .maybeSingle();
+    if (data) return data;
+  }
+  // Signed-in members get their latest open chat back on any device.
+  const profile = await getProfile();
+  if (!profile) return null;
   const { data } = await createAdminClient()
     .from("chat_conversations")
     .select("id, visitor_name, visitor_email")
-    .eq("token_hash", hashToken(token))
+    .eq("user_id", profile.id)
+    .neq("status", "closed")
+    .order("created_at", { ascending: false })
+    .limit(1)
     .maybeSingle();
   return data;
+}
+
+/** A signed-in member's name and email, so she can chat without a form. */
+async function memberIdentity(): Promise<{ name: string; email: string } | null> {
+  const profile = await getProfile();
+  if (!profile?.email) return null;
+  const name = profile.full_name.trim() || profile.email.split("@")[0];
+  return { name, email: profile.email };
 }
 
 /** The latest 200 messages, oldest first. */
@@ -68,6 +89,8 @@ async function originHash(): Promise<string> {
 /** The visitor's chat: her messages and replies, or a blank form to start one. */
 export async function getChatState(): Promise<ChatState> {
   if (!brand.features.liveChat) return { status: "off" };
+  // With a members area, chat is for approved members only.
+  if (brand.features.membersArea && !isApprovedMember(await getProfile())) return { status: "off" };
   // Prototype without a database: show the form so the chat can be seen.
   if (!isSupabaseConfigured) return { status: "new", prefill: { name: "", email: "" } };
   try {
@@ -79,8 +102,9 @@ export async function getChatState(): Promise<ChatState> {
     console.error("[chat] could not load", (err as Error).message);
     return { status: "off" };
   }
-  const profile = await getProfile();
-  return { status: "new", prefill: { name: profile?.full_name ?? "", email: profile?.email ?? "" } };
+  const member = await memberIdentity();
+  if (member) return { status: "new", prefill: member, member: true };
+  return { status: "new", prefill: { name: "", email: "" } };
 }
 
 const startSchema = z.object({
@@ -98,7 +122,13 @@ export async function startChat(formData: FormData): Promise<ChatResult> {
   if (state.status === "off") return { state, error: "Chat is not available right now. Please use the contact form." };
   // Bots fill the hidden field; tell them it worked and save nothing.
   if (String(formData.get("website") ?? "") !== "") return { state };
-  const parsed = startSchema.safeParse(Object.fromEntries(formData));
+  // Signed-in members just type: their name and email come from the account,
+  // and they accepted the privacy policy when they registered.
+  const member = await memberIdentity();
+  const fields = member
+    ? { ...Object.fromEntries(formData), name: member.name, email: member.email, consent: "on" }
+    : Object.fromEntries(formData);
+  const parsed = startSchema.safeParse(fields);
   if (!parsed.success) return { state, error: parsed.error.issues[0].message };
   if (state.status === "open") return sendChatMessage(formData);
 
@@ -172,6 +202,9 @@ export async function startChat(formData: FormData): Promise<ChatResult> {
 }
 
 export async function sendChatMessage(formData: FormData): Promise<ChatResult> {
+  if (brand.features.membersArea && !isApprovedMember(await getProfile())) {
+    return { state: { status: "off" }, error: "Chat is for approved members." };
+  }
   const body = z.string().trim().min(1).max(2000).safeParse(formData.get("body"));
   const conversation = await currentConversation().catch(() => null);
   if (!conversation) return { state: await getChatState(), error: "This chat has ended. Start a new one." };

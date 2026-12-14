@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isMembersPath } from "@/config/brand";
 
 const PROTECTED = ["/dashboard", "/enrol", "/admin", "/checkout"];
 
@@ -14,7 +15,9 @@ export async function proxy(request: NextRequest) {
   const key =
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const { pathname, search } = request.nextUrl;
-  const isProtected = PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const membersOnly = isMembersPath(pathname);
+  const isProtected =
+    membersOnly || PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   const toLogin = () => {
     const login = request.nextUrl.clone();
@@ -49,6 +52,24 @@ export async function proxy(request: NextRequest) {
     const redirect = toLogin();
     for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
     return redirect;
+  }
+
+  // Members-only pages also need an approved account. Staff always pass.
+  if (membersOnly && data?.claims?.sub) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role, verification_status")
+      .eq("id", data.claims.sub)
+      .maybeSingle();
+    const staff = profile?.role === "admin" || profile?.role === "editor";
+    if (!staff && profile?.verification_status !== "approved") {
+      const dashboard = request.nextUrl.clone();
+      dashboard.pathname = "/dashboard";
+      dashboard.search = "?locked=1";
+      const redirect = NextResponse.redirect(dashboard);
+      for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+      return redirect;
+    }
   }
   return response;
 }

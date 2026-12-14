@@ -97,6 +97,11 @@ export type BrandConfig = {
      * and the payments area in admin. Off means everything is free.
      */
     payments: boolean;
+    /**
+     * Public site is only an introduction (home, about, legal, sign-in).
+     * Everything else needs a signed-in member whose account is approved.
+     */
+    membersArea?: boolean;
   };
   /**
    * How women-only sign-up checks gender before admin approval:

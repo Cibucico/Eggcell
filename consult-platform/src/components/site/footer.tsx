@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
-import { brand, mainNav } from "@/config/brand";
+import { brand, mainNav, publicNav } from "@/config/brand";
 import { Logo } from "./logo";
 
 const socialLabels: Record<string, string> = {
@@ -40,14 +40,21 @@ export function SiteFooter() {
         <nav aria-label="Footer">
           <p className="eyebrow mb-4">Explore</p>
           <ul className="space-y-2.5 text-sm">
-            {mainNav().map((item) => (
+            {(brand.features.membersArea ? publicNav() : mainNav()).map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="text-deep-fg/80 hover:text-accent">
                   {item.label}
                 </Link>
               </li>
             ))}
-            {brand.features.booking && (
+            {brand.features.membersArea && (
+              <li>
+                <Link href="/login" className="text-deep-fg/80 hover:text-accent">
+                  Member log in
+                </Link>
+              </li>
+            )}
+            {brand.features.booking && !brand.features.membersArea && (
               <li>
                 <Link href="/book" className="text-deep-fg/80 hover:text-accent">
                   Book a consultation

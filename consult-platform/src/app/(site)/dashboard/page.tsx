@@ -1,4 +1,4 @@
-import { Award, CalendarDays, ExternalLink, GraduationCap, Video } from "lucide-react";
+import { Award, BookOpen, CalendarDays, ExternalLink, GraduationCap, Landmark, Lock, Mail, MessageCircle, Video } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -6,7 +6,7 @@ import { brand } from "@/config/brand";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge, EmptyState } from "@/components/ui/primitives";
 import { signOut } from "@/lib/actions/auth";
-import { requireProfile } from "@/lib/auth";
+import { isApprovedMember, requireProfile } from "@/lib/auth";
 import { VerificationPanel } from "@/components/site/verification-panel";
 import {
   getMyBookings,
@@ -72,7 +72,19 @@ async function Dashboard({
         </div>
       </div>
 
+      {brand.features.membersArea && query.locked === "1" && !isApprovedMember(profile) && (
+        <div role="status" className="mt-8 flex gap-4 rounded-brand border border-line bg-bg p-5">
+          <Lock className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
+          <p>
+            <span className="font-semibold">That page is for approved members.</span>{" "}
+            <span className="text-muted">It opens as soon as your membership is approved.</span>
+          </p>
+        </div>
+      )}
+
       <VerificationPanel profile={profile} submitted={query.verification === "submitted"} />
+
+      {brand.features.membersArea && isApprovedMember(profile) && <MemberHub />}
 
       {training && (
         <Panel id="courses" icon={<GraduationCap className="h-5 w-5" aria-hidden />} title="My courses">
@@ -298,4 +310,54 @@ function BookingBadge({ status }: { status: BookingStatus }) {
   } as const;
   const [label, tone] = map[status];
   return <Badge tone={tone}>{label}</Badge>;
+}
+
+/** The members area at a glance: one tile per feature. */
+function MemberHub() {
+  const f = brand.features;
+  const tiles = [
+    f.toolkit && { href: "/toolkit", icon: BookOpen, title: brand.toolkit?.label ?? "Business resources", text: "Guides and videos on operations, marketing and finance." },
+    f.meetingRoom && { href: "/meeting-room", icon: Video, title: "Meeting room", text: "Webinars, business clinics and online meetings." },
+    f.investors && { href: "/investors", icon: Landmark, title: "Investor opportunities", text: "Connect with people who back women in business." },
+    f.booking && { href: "/book", icon: CalendarDays, title: "Book a consultation", text: "A one-to-one session, online or in person." },
+    { href: "/contact", icon: Mail, title: "Contact us", text: "Send a longer message and we reply by email." },
+  ].filter(Boolean) as { href: string; icon: typeof Video; title: string; text: string }[];
+
+  return (
+    <section aria-label="Members area" className="pt-12">
+      <h2 className="mb-5 text-2xl font-semibold">Your members area</h2>
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {tiles.map(({ href, icon: Icon, title, text }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              prefetch={false}
+              className="card-lift flex h-full gap-4 rounded-brand border border-line bg-bg p-5 hover:border-primary"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <Icon className="h-5 w-5" aria-hidden />
+              </span>
+              <span>
+                <span className="block font-semibold">{title}</span>
+                <span className="mt-1 block text-sm text-muted">{text}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+        {f.liveChat && (
+          <li className="flex gap-4 rounded-brand border border-dashed border-line p-5">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-fg">
+              <MessageCircle className="h-5 w-5" aria-hidden />
+            </span>
+            <span>
+              <span className="block font-semibold">Live chat</span>
+              <span className="mt-1 block text-sm text-muted">
+                Quick question? Tap the chat button in the corner of any page.
+              </span>
+            </span>
+          </li>
+        )}
+      </ul>
+    </section>
+  );
 }

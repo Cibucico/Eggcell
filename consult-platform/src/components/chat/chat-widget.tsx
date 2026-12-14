@@ -113,6 +113,49 @@ export function ChatWidget() {
                 Send us a message instead
               </Link>
             </div>
+          ) : state.status === "new" && state.member ? (
+            // Signed-in members: no form, just type and send.
+            <>
+              <div className="flex flex-1 flex-col justify-end gap-2 overflow-y-auto bg-surface/60 p-5 text-sm text-muted">
+                <p className="font-medium text-ink">Hi {state.prefill.name.split(/\s+/)[0]}, how can we help?</p>
+                <p>Ask a quick business question. A real person replies here, usually within business hours.</p>
+              </div>
+              <form onSubmit={submit(startChat)} className="flex items-end gap-2 border-t border-line p-3">
+                <label className="sr-only" htmlFor="chat-first">
+                  Message
+                </label>
+                <textarea
+                  ref={inputRef}
+                  id="chat-first"
+                  name="body"
+                  required
+                  rows={1}
+                  maxLength={2000}
+                  autoFocus
+                  placeholder="Type your question"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      e.currentTarget.form?.requestSubmit();
+                    }
+                  }}
+                  className="max-h-28 min-h-11 flex-1 resize-none rounded-2xl border border-line bg-bg px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+                <button
+                  type="submit"
+                  disabled={pending}
+                  aria-label="Send"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-fg disabled:opacity-60"
+                >
+                  {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Send className="h-4 w-4" aria-hidden />}
+                </button>
+              </form>
+              {error && (
+                <p role="alert" className="px-4 pb-3 text-xs font-medium text-danger">
+                  {error}
+                </p>
+              )}
+            </>
           ) : state.status === "new" ? (
             <form onSubmit={submit(startChat)} className="flex flex-1 flex-col gap-3 overflow-y-auto p-5">
               <p className="text-sm text-muted">

@@ -15,10 +15,14 @@ export function MobileNav({
   items,
   showBooking,
   always = false,
+  accountLabel = "My account",
+  accountHref = "/dashboard",
 }: {
   items: NavItem[];
   showBooking: boolean;
   always?: boolean;
+  accountLabel?: string;
+  accountHref?: string;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -53,8 +57,8 @@ export function MobileNav({
             <NavLinks items={items} orientation="vertical" onNavigate={() => setOpen(false)} />
           </nav>
           <div className="mt-4 grid gap-2 border-t border-line pt-4">
-            <ButtonLink href="/dashboard" variant="outline" onClick={() => setOpen(false)} prefetch={false}>
-              My account
+            <ButtonLink href={accountHref} variant="outline" onClick={() => setOpen(false)} prefetch={false}>
+              {accountLabel}
             </ButtonLink>
             {showBooking && (
               <ButtonLink href="/book" onClick={() => setOpen(false)}>

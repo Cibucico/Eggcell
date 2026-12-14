@@ -111,6 +111,26 @@ export function mainNav(): NavItem[] {
   return [...enabled].sort((a, b) => rank(a.href) - rank(b.href));
 }
 
+/**
+ * Pages only approved members may open when the brand has a members area.
+ * The proxy enforces this before any page renders.
+ */
+export const MEMBER_PATHS = ["/toolkit", "/meeting-room", "/live", "/investors", "/book", "/contact"];
+
+export function isMembersPath(pathname: string): boolean {
+  if (!brand.features.membersArea) return false;
+  return MEMBER_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+/** The menu a signed-out visitor sees: the introduction only. */
+export function publicNav(): NavItem[] {
+  if (!brand.features.membersArea) return mainNav();
+  return [
+    { href: "/", label: "Home" },
+    { href: "/about", label: "About Us" },
+  ];
+}
+
 /** What a member account gives access to, in plain words, for this brand. */
 export function accountIncludes(): string {
   const f = brand.features;

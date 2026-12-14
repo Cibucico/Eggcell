@@ -13,7 +13,10 @@ export function VerificationPanel({ profile, submitted }: { profile: Profile; su
       <div className="mt-8 flex gap-4 rounded-brand border border-success/30 bg-success/10 p-5 text-success">
         <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
         <p>
-          <span className="font-semibold">Your membership is approved.</span> The meeting room is open to you.
+          <span className="font-semibold">Your membership is approved.</span>{" "}
+          {brand.features.membersArea
+            ? "Everything below is open to you."
+            : "The meeting room is open to you."}
         </p>
       </div>
     );
@@ -27,8 +30,10 @@ export function VerificationPanel({ profile, submitted }: { profile: Profile; su
             {submitted ? "Thank you. Your request has been sent." : "Your membership is being reviewed."}
           </p>
           <p className="mt-1 text-sm text-muted">
-            We will email you once it is approved, usually within one business day. In the meantime the
-            toolkit is open to everyone.
+            We will email you once it is approved, usually within one business day.
+            {brand.features.membersArea
+              ? ` ${brand.toolkit?.label ?? "Business resources"}, the meeting room, investor opportunities and live chat open once you are approved.`
+              : " In the meantime the toolkit is open to everyone."}
           </p>
         </div>
       </div>

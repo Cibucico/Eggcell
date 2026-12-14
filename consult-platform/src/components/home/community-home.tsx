@@ -1,28 +1,23 @@
-import { ArrowRight, CalendarDays, Users, Video } from "lucide-react";
+import { ArrowRight, LogIn } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
-import { Suspense } from "react";
-import { brand, TOOLKIT_CATEGORIES } from "@/config/brand";
-import { EnquiryForm } from "@/components/forms/lead-forms";
-import { categoryColor } from "@/components/toolkit/parts";
+import { brand } from "@/config/brand";
 import { ButtonLink } from "@/components/ui/button";
-import { Accent, Eyebrow, Section, SectionHeading } from "@/components/ui/primitives";
-import { getServices, getUpcomingLiveSessions, getToolkitArticles } from "@/lib/data/content";
-import { formatSessionTime } from "@/lib/utils";
+import { Accent, Eyebrow, Section } from "@/components/ui/primitives";
 
 /**
- * Home page for community brands with a hero picture (iNkqubo): picture,
- * about, why we exist, toolkit path, meeting room and a contact form, in the
- * order the client sketched.
+ * Public home page for community brands with a hero picture (iNkqubo).
+ *
+ * It only introduces the organisation: About Us, Vision and Mission, Why we
+ * exist, and a way to sign in. Business resources, the meeting room,
+ * investors, chat and the other tools open once a member is signed in and
+ * approved (client feedback, December 2026).
+ *
+ * The About Us, mission, vision and purpose text is the client's own, word
+ * for word, from the brand preset. Do not edit it here.
  */
-export async function CommunityHome() {
-  const { features } = brand;
-  const [articles, sessions, services] = await Promise.all([
-    features.toolkit ? getToolkitArticles() : Promise.resolve([]),
-    features.meetingRoom ? getUpcomingLiveSessions() : Promise.resolve([]),
-    getServices(),
-  ]);
+export function CommunityHome() {
   const image = brand.hero.image!;
+  const { about, problem } = brand;
 
   return (
     <>
@@ -43,7 +38,6 @@ export async function CommunityHome() {
           </h1>
 
           <div className="animate-rise relative mt-10 w-full max-w-[22rem] sm:max-w-[28rem]" style={{ animationDelay: "160ms" }}>
-            {/* The painting shown whole, as supplied, centred under the headline. */}
             <Image
               src={image.src}
               alt={image.alt}
@@ -58,48 +52,57 @@ export async function CommunityHome() {
           <p className="animate-rise mt-10 max-w-2xl text-lg leading-relaxed text-deep-fg/80" style={{ animationDelay: "240ms" }}>
             {brand.hero.subheadline}
           </p>
-          <div className="animate-rise mt-8 flex flex-wrap justify-center gap-3" style={{ animationDelay: "300ms" }}>
-            {features.toolkit && (
-              <ButtonLink href="/toolkit" variant="accent" size="lg">
-                Explore the {brand.toolkit?.label.toLowerCase() ?? "toolkit"}
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </ButtonLink>
-            )}
-            {features.booking && (
-              <ButtonLink href="/book" variant="inverse" size="lg">
-                Book a consultation
-              </ButtonLink>
-            )}
-          </div>
+          <SignInButtons className="animate-rise mt-8 justify-center" delay="300ms" />
         </div>
       </section>
 
       {/* --------------------------------------------------------------- About */}
-      {/* One warm statement; the full story, mission and vision live on the About page. */}
       <Section tone="surface" id="about">
         <div className="mx-auto max-w-3xl text-center">
           <Eyebrow>About Us</Eyebrow>
           <h2 className="mt-6 text-3xl font-medium leading-tight tracking-tight sm:text-[2.6rem]">
-            <Accent text={brand.about.headline} />
+            <Accent text={about.headline} />
           </h2>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted">{brand.about.paragraphs[0]}</p>
-          <Link href="/about" className="mt-8 inline-flex items-center gap-2 font-semibold text-primary">
-            Our story
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
+          {about.paragraphs.map((p) => (
+            <p key={p} className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted">
+              {p}
+            </p>
+          ))}
         </div>
       </Section>
 
+      {/* ------------------------------------------------- Vision and Mission */}
+      <Section id="vision-mission">
+        <div className="mx-auto max-w-2xl text-center">
+          <Eyebrow>Our Vision and Mission</Eyebrow>
+        </div>
+        <ul className="mt-10 grid gap-5 md:grid-cols-3">
+          {about.values.map((value, i) => (
+            <li key={value.title} className="rounded-brand border border-line bg-bg p-7">
+              <span aria-hidden className="block h-1.5 w-12 rounded-full" style={{ background: `var(--brand-palette-${(i % 5) + 2})` }} />
+              <h3 className="mt-6 text-2xl font-medium tracking-tight">{value.title}</h3>
+              <p className="mt-3 leading-relaxed text-muted">{value.text}</p>
+            </li>
+          ))}
+        </ul>
+        {about.audience && (
+          <div className="mx-auto mt-16 max-w-3xl text-center">
+            <Eyebrow>{about.audience.title}</Eyebrow>
+            <p className="font-heading mt-5 text-2xl leading-snug sm:text-3xl">{about.audience.text}</p>
+          </div>
+        )}
+      </Section>
+
       {/* -------------------------------------------------------- Why we exist */}
-      {brand.problem && (
-        <Section tone="deep" pattern>
+      {problem && (
+        <Section tone="deep" pattern id="why-we-exist">
           <div className="relative grid gap-12 lg:grid-cols-2 lg:items-center">
             <div>
               <h2 className="text-4xl font-medium leading-tight tracking-tight sm:text-5xl">
-                <Accent text={brand.problem.headline} />
+                <Accent text={problem.headline} />
               </h2>
               <ul className="mt-8 space-y-5">
-                {brand.problem.points.map((point) => (
+                {problem.points.map((point) => (
                   <li key={point} className="flex gap-4 text-lg leading-relaxed text-deep-fg/85">
                     <span aria-hidden className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-accent" />
                     {point}
@@ -108,140 +111,41 @@ export async function CommunityHome() {
               </ul>
             </div>
             <div className="rounded-brand border border-deep-fg/15 bg-deep-fg/[0.06] p-8 backdrop-blur sm:p-10">
-              <p className="font-heading text-2xl leading-snug sm:text-3xl">{brand.problem.answer}</p>
-              {features.toolkit && (
-                <ButtonLink href="/toolkit" variant="accent" className="mt-8">
-                  Start with the {brand.toolkit?.label.toLowerCase() ?? "toolkit"}
-                </ButtonLink>
-              )}
+              <p className="font-heading text-2xl leading-snug sm:text-3xl">{problem.answer}</p>
             </div>
           </div>
         </Section>
       )}
 
-      {/* ------------------------------------------------------------- Toolkit */}
-      {features.toolkit && (
-        <Section>
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <SectionHeading
-              eyebrow={brand.toolkit?.label ?? "Toolkit"}
-              title={brand.toolkit?.headline ?? "Toolkit"}
-              intro={brand.toolkit?.intro}
-            />
-          </div>
-          <ol className="mt-12 grid gap-5 md:grid-cols-3">
-            {TOOLKIT_CATEGORIES.map((category, i) => {
-              const count = articles.filter((a) => a.category === category.slug).length;
-              return (
-                <li key={category.slug}>
-                  <Link
-                    href={`/toolkit/${category.slug}`}
-                    className="card-lift group flex h-full flex-col rounded-brand border border-line bg-bg p-7"
-                  >
-                    <span
-                      aria-hidden
-                      className="font-heading flex h-12 w-12 items-center justify-center rounded-full text-xl text-white"
-                      style={{ background: categoryColor[category.slug] }}
-                    >
-                      {i + 1}
-                    </span>
-                    <span className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted">Step {i + 1}</span>
-                    <span className="mt-1 text-2xl font-medium tracking-tight">{category.label}</span>
-                    <span className="mt-2 flex-1 text-sm leading-relaxed text-muted">{category.description}</span>
-                    <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary">
-                      {count > 0 ? `${count} ${count === 1 ? "guide" : "guides"}` : "Coming soon"}
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ol>
-        </Section>
-      )}
-
-      {/* -------------------------------------------------------- Meeting room */}
-      {features.meetingRoom && (
-        <Section tone="surface">
-          <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center">
-            <div>
-              <SectionHeading
-                eyebrow="Meeting room"
-                title={brand.meetingRoom?.headline ?? "Meeting room"}
-                intro={brand.meetingRoom?.intro}
-              />
-              <div className="mt-8 flex flex-wrap gap-3">
-                <ButtonLink href="/meeting-room" prefetch={false}>
-                  <Video className="h-4 w-4" aria-hidden />
-                  Enter the meeting room
-                </ButtonLink>
-                {features.womenOnly && (
-                  <ButtonLink href="/register" variant="outline" prefetch={false}>
-                    Join as a member
-                  </ButtonLink>
-                )}
-              </div>
-            </div>
-            <div className="grid gap-4">
-              {sessions.slice(0, 2).map((session) => (
-                <Link
-                  key={session.id}
-                  href={`/live/${session.slug}`}
-                  className="card-lift flex gap-5 rounded-brand border border-line bg-bg p-6"
-                >
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                    <CalendarDays className="h-5 w-5" aria-hidden />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-xs font-semibold uppercase tracking-wider text-primary">
-                      {formatSessionTime(session.starts_at)}
-                    </span>
-                    <span className="mt-1 block text-lg font-semibold leading-snug">{session.title}</span>
-                    <span className="mt-1 block text-sm text-muted">{session.summary}</span>
-                  </span>
-                </Link>
-              ))}
-              {sessions.length === 0 && (
-                <div className="flex items-center gap-4 rounded-brand border border-dashed border-line p-6 text-muted">
-                  <Users className="h-6 w-6 shrink-0 text-primary" aria-hidden />
-                  New webinars and business clinics are announced here.
-                </div>
-              )}
-            </div>
-          </div>
-        </Section>
-      )}
-
-      {/* ------------------------------------------------------------- Contact */}
-      <Section id="contact">
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.3fr]">
-          <div>
-            <SectionHeading
-              eyebrow="Contact us"
-              title="Tell us where you _are_, and where you want to be"
-              intro="Send us a message and we will reply within one business day."
-            />
-            {features.booking && (
-              <p className="mt-6 text-muted">
-                Prefer a set time?{" "}
-                <Link href="/book" className="font-semibold text-primary underline underline-offset-4">
-                  Book a consultation
-                </Link>
-                .
-              </p>
-            )}
-            <p className="mt-6 text-sm text-muted">
-              Email:{" "}
-              <span className="select-all font-medium text-ink">{brand.contact.email}</span>
-            </p>
-          </div>
-          <div className="rounded-brand border border-line bg-bg p-6 sm:p-8">
-            <Suspense fallback={<p className="text-sm text-muted">Loading form…</p>}>
-              <EnquiryForm services={services.map(({ id, slug, title }) => ({ id, slug, title }))} />
-            </Suspense>
-          </div>
+      {/* -------------------------------------------------------------- Log in */}
+      <Section id="join">
+        <div className="mx-auto max-w-2xl text-center">
+          <Eyebrow>Members</Eyebrow>
+          <h2 className="mt-6 text-3xl font-medium leading-tight tracking-tight sm:text-[2.6rem]">
+            <Accent text="Ready to _grow_ with us?" />
+          </h2>
+          <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-muted">
+            Log in, or join as a member. Once your membership is approved you can use our business resources,
+            the meeting room, investor opportunities and live chat.
+          </p>
+          <SignInButtons className="mt-8 justify-center" light />
         </div>
       </Section>
     </>
+  );
+}
+
+function SignInButtons({ className = "", delay, light = false }: { className?: string; delay?: string; light?: boolean }) {
+  return (
+    <div className={`flex flex-wrap gap-3 ${className}`} style={delay ? { animationDelay: delay } : undefined}>
+      <ButtonLink href="/login" variant={light ? "primary" : "accent"} size="lg" prefetch={false}>
+        <LogIn className="h-4 w-4" aria-hidden />
+        Log in
+      </ButtonLink>
+      <ButtonLink href="/register" variant={light ? "outline" : "inverse"} size="lg" prefetch={false}>
+        Become a member
+        <ArrowRight className="h-4 w-4" aria-hidden />
+      </ButtonLink>
+    </div>
   );
 }
