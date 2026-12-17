@@ -193,9 +193,14 @@ export const inkqubo: BrandConfig = {
     headline: "A space for women to _rise_, build and lead",
     subheadline:
       "We connect, equip and empower women in business, through accessible business knowledge, expert guidance and meaningful connections.",
-    // No picture for now: the client is sourcing an original painting.
-    // When it arrives, add it as public/brand/inkqubo/hero.jpg and restore
-    // image: { src, alt, width, height } here.
+    // TEMPORARY: the client has no permission to use this painting and will
+    // supply a replacement. Swap the file at public/brand/inkqubo/hero.jpg.
+    image: {
+      src: "/brand/inkqubo/hero.jpg",
+      alt: "Painting of a woman in a bright orange, red and teal head wrap with gold hoop earrings.",
+      width: 626,
+      height: 626,
+    },
   },
   stats: [],
   // The client's own About Us text, word for word. Do not edit it.

@@ -7,7 +7,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { features } = brand;
   // With a members area only the introduction is public.
   if (features.membersArea) {
-    return ["", "/about", "/contact", "/legal/privacy", "/legal/terms"].map((path) => ({ url: `${siteUrl}${path}` }));
+    return ["", "/about", "/legal/privacy", "/legal/terms"].map((path) => ({ url: `${siteUrl}${path}` }));
   }
   const [services, courses, studies, articles] = await Promise.all([
     features.services ? getServices() : [],

@@ -67,7 +67,7 @@ async function signIn(page, user) {
   const v = await newPage();
   await v.goto(`${BASE}/`);
   check(await seen(v.getByRole("heading", { level: 1, name: /A space for women/ })), "home shows the headline");
-  check(!(await v.locator('img[alt^="Painting"]').count()), "home shows no painting until the new one arrives");
+  check(await seen(v.locator('img[alt^="Painting of a woman"]')), "home shows the hero painting");
   check(await seen(v.getByText(/they deserve the opportunity to build the table/)), "home shows the About Us text");
   for (const t of ["Our Vision and Mission", "Our Mission", "Our Vision", "Our Purpose", "Who We Serve"]) {
     check(await seen(v.getByText(t, { exact: true })), `home shows ${t}`);
@@ -75,45 +75,26 @@ async function signIn(page, user) {
   check(await seen(v.getByText("Why we")), "home shows why we exist");
   check(await seen(v.getByRole("link", { name: "Log in" })), "home offers a log in");
   check(await seen(v.getByRole("link", { name: /Become a member/ })), "home offers membership");
-  check(await seen(v.locator("#contact form")), "home ends with the public contact form");
-  check(!(await v.locator('a[href^="/toolkit"], a[href^="/meeting-room"], a[href^="/investors"], a[href^="/book"]').count()), "home links to no members-only page");
+  check(!(await v.locator("form").count()), "home has no forms");
+  check(!(await v.locator('a[href^="/toolkit"], a[href^="/meeting-room"], a[href^="/investors"], a[href^="/contact"], a[href^="/book"]').count()), "home links to no members-only page");
   check(!(await v.getByRole("button", { name: "Chat with us" }).isVisible().catch(() => false)), "visitors see no chat button");
   check(await seen(v.getByRole("link", { name: "iNkqubo Consultancy home" })), "logo links home");
 
   await v.getByRole("button", { name: "Open menu" }).click();
   const menu = v.locator("#site-menu");
   check(await seen(menu.getByRole("link", { name: "About Us", exact: true })), "visitor menu lists About Us");
-  check(await seen(menu.getByRole("link", { name: "Contact", exact: true })), "visitor menu lists Contact");
   check(!(await menu.getByRole("link", { name: "Business Resources" }).count()), "visitor menu hides members pages");
 
-  for (const p of ["/toolkit", "/toolkit/finance", "/meeting-room", "/investors", "/book", "/live/anything"]) {
+  for (const p of ["/toolkit", "/toolkit/finance", "/meeting-room", "/investors", "/contact", "/book", "/live/anything"]) {
     await v.goto(`${BASE}${p}`);
     check(path(v) === "/login", `visitors are sent to log in from ${p}`, v.url());
   }
 
   await v.goto(`${BASE}/about`);
   check(await seen(v.locator('img[alt^="iNkqubo Consultancy logo"]')), "about shows the full logo");
-  check(await seen(v.locator("#contact form")), "about ends with the contact form");
-  await v.goto(`${BASE}/contact`);
-  check(path(v) === "/contact", "contact page is public");
-
-  // Visitors can send an enquiry from the home page.
-  await v.goto(`${BASE}/`);
-  const form = v.locator("#contact form");
-  await form.locator("[name=name]").fill("Thembi Visitor");
-  await form.locator("[name=email]").fill(`thembi+${stamp}@example.test`);
-  await form.locator("[name=company]").fill("Thembi's Kitchen");
-  await form.locator("[name=service_id]").selectOption({ label: "Marketing" });
-  await form.locator("[name=message]").fill("I need help finding customers for my catering business.");
-  await form.locator("[name=consent]").check();
-  await form.getByRole("button", { name: "Send enquiry" }).click();
-  check(await seen(v.getByText("Your enquiry has been received")), "visitor's enquiry is received");
-  check(
-    sql(`select e.company || '|' || s.title from enquiries e join services s on s.id = e.service_id where e.email='thembi+${stamp}@example.test'`) === "Thembi's Kitchen|Marketing",
-    "enquiry saved with business name and topic",
-  );
+  check(!(await v.locator("form").count()), "about has no contact form");
   const sitemap = await (await fetch(`${BASE}/sitemap.xml`)).text();
-  check(!sitemap.includes("/toolkit") && sitemap.includes("/about") && sitemap.includes("/contact"), "sitemap lists only public pages");
+  check(!sitemap.includes("/toolkit") && sitemap.includes("/about"), "sitemap lists only public pages");
 
   // ---- Sign-up with the gender question -------------------------------------
   const m = await newPage();

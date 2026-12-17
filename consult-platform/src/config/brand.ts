@@ -115,7 +115,7 @@ export function mainNav(): NavItem[] {
  * Pages only approved members may open when the brand has a members area.
  * The proxy enforces this before any page renders.
  */
-export const MEMBER_PATHS = ["/toolkit", "/meeting-room", "/live", "/investors", "/book"];
+export const MEMBER_PATHS = ["/toolkit", "/meeting-room", "/live", "/investors", "/book", "/contact"];
 
 export function isMembersPath(pathname: string): boolean {
   if (!brand.features.membersArea) return false;
@@ -128,7 +128,6 @@ export function publicNav(): NavItem[] {
   return [
     { href: "/", label: "Home" },
     { href: "/about", label: "About Us" },
-    { href: "/contact", label: "Contact" },
   ];
 }
 
