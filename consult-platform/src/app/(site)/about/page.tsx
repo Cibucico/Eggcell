@@ -20,10 +20,7 @@ const initials = (name: string) =>
     .toUpperCase();
 
 export default async function AboutPage() {
-  const [team, services] = await Promise.all([
-    getTeam(),
-    brand.features.membersArea ? Promise.resolve([]) : getServices(),
-  ]);
+  const [team, services] = await Promise.all([getTeam(), getServices()]);
   return (
     <>
       <PageHeader eyebrow="About Us" title={brand.about.headline} />
@@ -132,7 +129,6 @@ export default async function AboutPage() {
           </div>
         </Section>
       )}
-      {!brand.features.membersArea && (
       <Section id="contact">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.3fr]">
           <SectionHeading
@@ -147,7 +143,6 @@ export default async function AboutPage() {
           </div>
         </div>
       </Section>
-      )}
     </>
   );
 }

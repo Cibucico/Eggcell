@@ -21,7 +21,7 @@ import {
 } from "@/lib/data/content";
 
 export default async function HomePage() {
-  if (brand.hero.image) return <CommunityHome />;
+  if (brand.features.membersArea || brand.hero.image) return <CommunityHome />;
   const [services, courses, studies, testimonials, sessions] = await Promise.all([
     getServices(),
     brand.features.training ? getCourses() : Promise.resolve([]),
