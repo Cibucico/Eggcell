@@ -90,6 +90,12 @@ async function signIn(page, user) {
     check(path(v) === "/login", `visitors are sent to log in from ${p}`, v.url());
   }
 
+  for (const p of ["/", "/about", "/login", "/register", "/forgot-password"]) {
+    await v.goto(`${BASE}${p}`);
+    const text = (await v.locator("body").innerText()).toLowerCase();
+    check(!text.includes("meeting room") && !(await v.locator('a[href^="/meeting-room"]').count()), `${p} does not show the meeting room`);
+  }
+
   await v.goto(`${BASE}/about`);
   check(await seen(v.locator('img[alt^="iNkqubo Consultancy logo"]')), "about shows the full logo");
   check(!(await v.locator("form").count()), "about has no contact form");

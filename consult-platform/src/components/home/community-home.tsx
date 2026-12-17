@@ -10,7 +10,7 @@ import { Accent, Eyebrow, Section } from "@/components/ui/primitives";
  * It only introduces the organisation: About Us, Vision and Mission, Why we
  * exist, and a way to sign in. Business resources, the meeting room,
  * investors, chat and the other tools open once a member is signed in and
- * approved (client feedback, December 2026).
+ * approved, and are not named on the public side (client feedback, December 2026).
  *
  * The About Us, mission, vision and purpose text is the client's own, word
  * for word, from the brand preset. Do not edit it here.
@@ -125,8 +125,7 @@ export function CommunityHome() {
             <Accent text="Ready to _grow_ with us?" />
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-muted">
-            Log in, or join as a member. Once your membership is approved you can use our business resources,
-            the meeting room, investor opportunities and live chat.
+            Log in, or join as a member. Once your membership is approved, our members area opens to you.
           </p>
           <SignInButtons className="mt-8 justify-center" light />
         </div>

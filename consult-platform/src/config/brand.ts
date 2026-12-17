@@ -134,6 +134,8 @@ export function publicNav(): NavItem[] {
 /** What a member account gives access to, in plain words, for this brand. */
 export function accountIncludes(): string {
   const f = brand.features;
+  // Sign-in pages are public, so members-only features are not named there.
+  if (f.membersArea) return "our members area";
   const parts = [
     f.training && "your courses",
     f.meetingRoom ? "webinars in the meeting room" : f.training && "live sessions",
