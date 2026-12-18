@@ -13,9 +13,14 @@ import { createSign } from "node:crypto";
  * may be written as \n).
  */
 
-const appId = process.env.JAAS_APP_ID ?? "";
-const apiKeyId = process.env.JAAS_API_KEY_ID ?? "";
-const privateKey = (process.env.JAAS_PRIVATE_KEY ?? "").replace(/\\n/g, "\n");
+const appId = (process.env.JAAS_APP_ID ?? "").trim();
+const apiKeyId = (process.env.JAAS_API_KEY_ID ?? "").trim();
+const privateKey = (process.env.JAAS_PRIVATE_KEY ?? "").replace(/\\n/g, "\n").trim();
+
+/** JaaS wants the full key ID ("<app id>/<key>"); accept the short form too. */
+export function fullKeyId(app: string, keyId: string): string {
+  return keyId.includes("/") ? keyId : `${app}/${keyId}`;
+}
 
 export const isJaasConfigured = Boolean(appId && apiKeyId && privateKey);
 export const jaasDomain = "8x8.vc";
@@ -47,7 +52,7 @@ export function createJaasToken(
   options: { hours?: number; keyId?: string; key?: string; app?: string; now?: number } = {},
 ): string {
   const app = options.app ?? appId;
-  const kid = options.keyId ?? apiKeyId;
+  const kid = fullKeyId(app, options.keyId ?? apiKeyId);
   const key = options.key ?? privateKey;
   const now = Math.floor((options.now ?? Date.now()) / 1000);
   const header = { alg: "RS256", kid, typ: "JWT" };

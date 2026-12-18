@@ -1,6 +1,6 @@
 import { createVerify, generateKeyPairSync } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { createJaasToken } from "@/lib/jaas";
+import { createJaasToken, fullKeyId } from "@/lib/jaas";
 
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const pem = privateKey.export({ type: "pkcs8", format: "pem" }).toString();
@@ -39,5 +39,12 @@ describe("createJaasToken", () => {
 
   it("switches off paid features", () => {
     expect(decode(p).context.features).toMatchObject({ recording: false, livestreaming: false });
+  });
+});
+
+describe("fullKeyId", () => {
+  it("keeps a full key ID and completes a short one", () => {
+    expect(fullKeyId("vpaas-magic-cookie-abc", "vpaas-magic-cookie-abc/key1")).toBe("vpaas-magic-cookie-abc/key1");
+    expect(fullKeyId("vpaas-magic-cookie-abc", "key1")).toBe("vpaas-magic-cookie-abc/key1");
   });
 });
