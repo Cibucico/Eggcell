@@ -41,7 +41,7 @@ Two brands ship with the platform, chosen with `NEXT_PUBLIC_BRAND`:
 | Sign-up, email confirmation, password reset, dashboard, enrolment, certificates, live sessions, discount checkout, admin area, staff roles | Tested end to end against a local Supabase stack (`npm run test:e2e`) |
 | PayFast hand-off | The signed payment form is checked; forged notifications are rejected |
 | PayFast notification from a real payment | **Not tested yet.** Needs a PayFast sandbox or merchant account and a public URL |
-| iNkqubo live site (Vercel + hosted Supabase + JaaS meeting room) | Live at https://inkqubo-consultancy.vercel.app; sign-up, approval, chat and a two-person meeting tested there |
+| iNkqubo live site (Vercel + hosted Supabase + JaaS meeting room) | Live at https://eggcell.vercel.app; sign-up, approval, chat and a two-person meeting tested there |
 | Real email delivery | **Not connected yet** |
 
 Until payments are connected the site says so itself: checkout shows "online

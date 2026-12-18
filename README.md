@@ -4,7 +4,7 @@ The website and members area for **iNkqubo Consultancy**, a platform that
 connects, equips and empowers women in business across South Africa.
 Sibrix built and maintains it.
 
-- **Live site:** https://inkqubo-consultancy.vercel.app (the old address eggcell.vercel.app still works)
+- **Live site:** https://eggcell.vercel.app (inkqubo-consultancy.vercel.app also works)
 - **Code:** everything is in [`consult-platform/`](consult-platform/)
 - **Why it is built this way:** [`consult-platform/docs/adr/`](consult-platform/docs/adr/)
 
