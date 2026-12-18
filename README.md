@@ -4,7 +4,7 @@ The website and members area for **iNkqubo Consultancy**, a platform that
 connects, equips and empowers women in business across South Africa.
 Sibrix built and maintains it.
 
-- **Live site:** https://eggcell.vercel.app
+- **Live site:** https://inkqubo-consultancy.vercel.app (the old address eggcell.vercel.app still works)
 - **Code:** everything is in [`consult-platform/`](consult-platform/)
 - **Why it is built this way:** [`consult-platform/docs/adr/`](consult-platform/docs/adr/)
 
@@ -62,7 +62,7 @@ Browser ──► Vercel (Next.js app in consult-platform/)
 
 Payments (PayFast) exist in the code but are **switched off** for iNkqubo.
 
-## Settings (Vercel → eggcell → Settings → Environment Variables)
+## Settings (Vercel → inkqubo-consultancy → Settings → Environment Variables)
 
 | Name | What it is |
 | --- | --- |
