@@ -43,7 +43,10 @@ async function signIn(browser) {
 async function joinMeeting(page, name) {
   const handle = await page.waitForSelector("iframe[src*='8x8.vc'], iframe[src*='jitsi']", { timeout: 30000 });
   const frame = await handle.contentFrame();
-  const joinButton = frame.locator("[data-testid='prejoin.joinMeeting'], [aria-label='Join meeting'], text=Join meeting").first();
+  const joinButton = frame
+    .locator("[data-testid='prejoin.joinMeeting'], [aria-label='Join meeting']")
+    .or(frame.getByRole("button", { name: /join meeting/i }))
+    .first();
   await joinButton.waitFor({ timeout: 30000 });
   await joinButton.click();
   // Once inside, the toolbar's leave button appears.
@@ -85,7 +88,13 @@ async function participantCount(frame) {
       code = 2;
       return;
     }
-    check(await host.getByText("You are hosting").isVisible().catch(() => false), "host opens the room as moderator");
+    check(
+      await host
+        .getByText("You are hosting")
+        .waitFor({ timeout: 15000 })
+        .then(() => true, () => false),
+      "host opens the room as moderator",
+    );
 
     const hostFrame = await joinMeeting(host, "host");
 
@@ -103,10 +112,15 @@ async function participantCount(frame) {
     }
     check(hostSees >= 1, "host sees the second participant", `${hostSees} other tile(s)`);
     check(guestSees >= 1, "second participant sees the host", `${guestSees} other tile(s)`);
-    await host.screenshot({ path: "meeting-host.png" });
+    await host.screenshot({ path: process.env.SHOT || "meeting-host.png" });
 
     code = results.every(Boolean) ? 0 : 1;
   } catch (error) {
+    if (process.env.SHOT) {
+      for (const [i, p] of browser.contexts().flatMap((c) => c.pages()).entries()) {
+        await p.screenshot({ path: process.env.SHOT.replace(".png", `-fail${i}.png`) }).catch(() => {});
+      }
+    }
     check(false, "meeting check", error.message.split("\n")[0]);
     code = 1;
   } finally {
