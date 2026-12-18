@@ -8,8 +8,9 @@ re-branded and deployed once per client.
 - **Training**: online courses with storyboard-style lessons (text, video,
   click-to-reveal, flashcards, knowledge checks, embedded Storyline/Rise
   packages), progress tracking and verifiable certificates.
-- **Live sessions**: advertised on the site, free or paid, with the Zoom link
-  shown only to people who registered.
+- **Live sessions**: advertised on the site, free or paid, held in the built-in
+  meeting room (8x8 JaaS) or via a Teams/Meet link shown only to people who
+  registered.
 - **Payments**: PayFast checkout for courses, live session seats and
   consultation deposits, with discount codes.
 - **Admin area**: leads, consultations, courses and lessons, website content,
@@ -17,6 +18,8 @@ re-branded and deployed once per client.
   (everything) and editor (courses, live sessions and website content only).
 
 Stack: Next.js (App Router), Supabase (Postgres and auth), Tailwind CSS.
+
+Design decisions are recorded in [`docs/adr/`](docs/adr/).
 
 ## Brands
 
@@ -38,7 +41,8 @@ Two brands ship with the platform, chosen with `NEXT_PUBLIC_BRAND`:
 | Sign-up, email confirmation, password reset, dashboard, enrolment, certificates, live sessions, discount checkout, admin area, staff roles | Tested end to end against a local Supabase stack (`npm run test:e2e`) |
 | PayFast hand-off | The signed payment form is checked; forged notifications are rejected |
 | PayFast notification from a real payment | **Not tested yet.** Needs a PayFast sandbox or merchant account and a public URL |
-| A hosted Supabase project, real email delivery, a live domain | **Not connected yet** |
+| iNkqubo live site (Vercel + hosted Supabase + JaaS meeting room) | Live at https://eggcell.vercel.app; sign-up, approval, chat and a two-person meeting tested there |
+| Real email delivery | **Not connected yet** |
 
 Until payments are connected the site says so itself: checkout shows "online
 payment is still under construction".
