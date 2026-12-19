@@ -1,0 +1,37 @@
+# Dependabot: weekly pull requests that keep dependencies up to date.
+# Security fixes are raised as soon as an advisory is published once
+# "Dependabot security updates" is switched on in Settings → Code security.
+version: 2
+updates:
+  # The website (Next.js) in consult-platform/
+  - package-ecosystem: "npm"
+    directory: "/consult-platform"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Africa/Johannesburg"
+    open-pull-requests-limit: 5
+    groups:
+      # Small, low-risk updates arrive together in one pull request.
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+    labels: ["dependencies", "website"]
+
+  # The Windows desktop app (packages.config / NuGet) at the repository root
+  - package-ecosystem: "nuget"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Africa/Johannesburg"
+    open-pull-requests-limit: 3
+    labels: ["dependencies", "desktop-app"]
+
+  # The GitHub Actions used by the workflows in .github/workflows
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    labels: ["dependencies", "ci"]
