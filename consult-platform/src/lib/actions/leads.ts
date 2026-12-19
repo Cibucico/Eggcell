@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { brand } from "@/config/brand";
-import { getUser } from "@/lib/auth";
+import { getProfile, getUser, isApprovedMember } from "@/lib/auth";
 import { notifyTeam, sendEmail } from "@/lib/email";
 import { isSupabaseConfigured, PREVIEW_MESSAGE } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
@@ -27,6 +27,20 @@ function isBot(formData: FormData): boolean {
   return String(formData.get("website") ?? "") !== "";
 }
 
+const MEMBERS_ONLY: ActionState = {
+  status: "error",
+  message: "This form is for approved members. Please sign in and try again.",
+};
+
+/**
+ * On a members-only site the forms live on members-only pages, but a form
+ * action can be called from anywhere, so the approval is checked here too.
+ */
+async function blockedForNonMembers(): Promise<boolean> {
+  if (!brand.features.membersArea) return false;
+  return !isApprovedMember(await getProfile());
+}
+
 export async function submitEnquiry(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = enquirySchema.safeParse(formObject(formData));
   if (!parsed.success) return validationError(parsed.error);
@@ -36,6 +50,7 @@ export async function submitEnquiry(_prev: ActionState, formData: FormData): Pro
   };
   if (isBot(formData)) return success;
   if (!isSupabaseConfigured) return { status: "error", message: PREVIEW_MESSAGE };
+  if (await blockedForNonMembers()) return MEMBERS_ONLY;
 
   const { consent: _consent, ...values } = parsed.data;
   const user = await getUser();
@@ -90,6 +105,7 @@ export async function submitBooking(_prev: ActionState, formData: FormData): Pro
   };
   if (isBot(formData)) return success;
   if (!isSupabaseConfigured) return { status: "error", message: PREVIEW_MESSAGE };
+  if (await blockedForNonMembers()) return MEMBERS_ONLY;
 
   const { consent: _consent, ...values } = parsed.data;
   const user = await getUser();
@@ -159,6 +175,7 @@ export async function submitInvestorInterest(
   };
   if (isBot(formData)) return success;
   if (!isSupabaseConfigured) return { status: "error", message: PREVIEW_MESSAGE };
+  if (await blockedForNonMembers()) return MEMBERS_ONLY;
 
   const { consent: _consent, ...values } = parsed.data;
   const supabase = await createClient();

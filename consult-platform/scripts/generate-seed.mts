@@ -28,7 +28,7 @@ const insert = (table: string, rows: Record<string, unknown>[], conflict = "id")
   return `insert into public.${table} (${cols.join(", ")}) values\n${values}\non conflict (${conflict}) do nothing;\n`;
 };
 
-function build(content: typeof meridian, source: string): string {
+function build(content: typeof meridian, source: string, settings: Record<string, string> = {}): string {
   const { seedCaseStudies, seedCourses, seedLiveSessions, seedServices, seedTeam, seedTestimonials, seedToolkit } = content;
 const courses = seedCourses.map(({ modules: _m, ...c }) => ({ ...c, published: true }));
 const modules = seedCourses.flatMap((c) =>
@@ -78,16 +78,22 @@ const contents = seedCourses.flatMap((c) =>
     "toolkit_articles",
     seedToolkit.map((article) => ({ ...article, published: true })),
   ),
+  ...Object.entries(settings).map(
+    ([key, value]) =>
+      `insert into private.settings (key, value) values (${q(key)}, ${q(value)})\non conflict (key) do update set value = excluded.value;\n`,
+  ),
 ].join("\n");
 
   return sql;
 }
 
-for (const [file, content, source] of [
-  ["seed.sql", meridian, "src/content/seed.ts"],
-  ["seed.inkqubo.sql", inkqubo, "src/content/inkqubo.ts"],
+// iNkqubo is members-only: the database also refuses forms and seats from
+// anyone who is not an approved member (see the members_only migration).
+for (const [file, content, source, settings] of [
+  ["seed.sql", meridian, "src/content/seed.ts", {}],
+  ["seed.inkqubo.sql", inkqubo, "src/content/inkqubo.ts", { members_only: "true" }],
 ] as const) {
-  const sql = build(content as typeof meridian, source);
+  const sql = build(content as typeof meridian, source, settings);
   writeFileSync(new URL(`../supabase/${file}`, import.meta.url), sql);
   console.log(`Wrote supabase/${file} (${sql.length} bytes)`);
 }

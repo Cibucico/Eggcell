@@ -3,7 +3,8 @@
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
+import { brand } from "@/config/brand";
+import { getProfile, isApprovedMember, requireUser } from "@/lib/auth";
 import { getCourseWithOutline } from "@/lib/data/content";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
@@ -70,6 +71,8 @@ export async function registerForLiveSession(formData: FormData) {
   const sessionId = uuid.parse(formData.get("session_id"));
   if (!isSupabaseConfigured) redirect(`/live/${sessionSlug}`);
   await requireUser(`/live/${sessionSlug}`);
+  // Members-only sites: seats are for approved members (the database checks too).
+  if (brand.features.membersArea && !isApprovedMember(await getProfile())) redirect("/dashboard?locked=1");
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("register_for_live_session", { p_session_id: sessionId });

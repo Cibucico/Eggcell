@@ -46,3 +46,6 @@ next-env.d.ts
 # local Supabase stand-in runtime files
 /.local-supabase/
 meeting-host.png
+
+# stray Python packages (not part of the site)
+*.whl

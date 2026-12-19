@@ -38,16 +38,21 @@ const hashToken = (token: string) => createHash("sha256").update(token).digest("
 
 async function currentConversation() {
   const token = (await cookies()).get(COOKIE)?.value;
+  const profile = await getProfile();
   if (token && token.length >= 20) {
     const { data } = await createAdminClient()
       .from("chat_conversations")
-      .select("id, visitor_name, visitor_email")
+      .select("id, visitor_name, visitor_email, user_id")
       .eq("token_hash", hashToken(token))
       .maybeSingle();
-    if (data) return data;
+    // A conversation that belongs to an account is only shown to that
+    // account, so a chat cookie left in a shared browser never reveals one
+    // member's messages to the next person who signs in.
+    if (data && (!data.user_id || data.user_id === profile?.id)) {
+      return { id: data.id, visitor_name: data.visitor_name, visitor_email: data.visitor_email };
+    }
   }
   // Signed-in members get their latest open chat back on any device.
-  const profile = await getProfile();
   if (!profile) return null;
   const { data } = await createAdminClient()
     .from("chat_conversations")
@@ -82,7 +87,9 @@ async function messagesFor(conversationId: string): Promise<ChatMessage[]> {
 /** A one-way hash of the visitor's network address, used only for rate limits. */
 async function originHash(): Promise<string> {
   const h = await headers();
-  const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "unknown";
+  // Vercel sets x-real-ip itself; x-forwarded-for can carry values the
+  // visitor sent, so it is only the fallback for other hosts.
+  const ip = h.get("x-real-ip") || (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
   return createHash("sha256").update(`chat:${ip}`).digest("hex");
 }
 

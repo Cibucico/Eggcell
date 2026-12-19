@@ -1,5 +1,6 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { brand, siteUrl } from "@/config/brand";
@@ -220,6 +221,8 @@ export async function signOut() {
     const supabase = await createClient();
     await supabase.auth.signOut();
   }
+  // Forget this browser's chat too, so the next person to use it starts fresh.
+  (await cookies()).delete(`${brand.key}_chat`);
   redirect("/");
 }
 

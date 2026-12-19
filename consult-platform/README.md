@@ -86,6 +86,12 @@ script prints. Useful variations:
 | `LOCAL_AUTOCONFIRM=false npm run local:db` | New users must confirm their email (open the link from `.local-supabase/mail`) |
 | `PSQL_SUPER="psql -U postgres" npm run local:db` | Use a different way to run psql as the database superuser |
 
+On Windows, `supabase/local/start-windows.ps1` does the same with portable
+PostgreSQL, PostgREST and a Supabase Auth binary built from source (paths at
+the top of the script; `-Reset` wipes the database, `-Stop` stops it). Set
+`PSQL_SUPER` to your psql command when running the browser checks, e.g.
+`PSQL_SUPER="C:/pgsql/bin/psql.exe -U postgres -h 127.0.0.1"`.
+
 To run the end-to-end checks (needs Playwright on the machine):
 
 ```bash
@@ -149,6 +155,8 @@ Three demo brands are included: `meridian`, `umoja` and `apex`.
 | `npm run test:db` | Applies the schema to a local Postgres and tests the access rules |
 | `npm run test:e2e` | Browser checks of the Meridian demo against the local stack |
 | `npm run test:e2e:inkqubo` | Browser checks of the iNkqubo site: chat, sign-up, approval, meeting room, toolkit |
+| `npm run test:e2e:security` | Security regression checks of the iNkqubo site against the local stack: data API with the public key, unapproved members, chat privacy, headers, redirects |
+| `npm run test:smoke` | Quick read-only checks of any deployment (`E2E_BASE_URL=https://… npm run test:smoke`) |
 | `npm run build` | Production build |
 | `npm run seed:sql` | Regenerates `supabase/seed.sql` from `src/content/seed.ts` |
 

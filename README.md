@@ -83,6 +83,20 @@ locally (no Docker needed), the test commands and where each file lives.
 
 Pushing to `main` deploys to the live site automatically.
 
+## Rolling out the December 2026 security hardening
+
+The branch `hardening/security-db-deploy` adds a database migration. Before
+(or right after) deploying it, in Supabase → SQL editor:
+
+1. Run `consult-platform/supabase/migrations/20261219000001_members_only_hardening.sql`.
+2. Switch members-only on for iNkqubo:
+   ```sql
+   insert into private.settings (key, value) values ('members_only', 'true')
+   on conflict (key) do update set value = excluded.value;
+   ```
+3. After deploying, run `E2E_BASE_URL=https://eggcell.vercel.app npm run test:smoke`
+   in `consult-platform/`.
+
 ## Still to do
 
 - Replace the placeholder contact address (`hello@inkqubo.example`) with the

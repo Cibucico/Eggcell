@@ -35,7 +35,7 @@ set role anon;
 select set_config('request.jwt.claim.sub', '', false);
 select pg_temp.expect((select count(*) = 1 from public.toolkit_articles), 'visitors read published toolkit articles only');
 select pg_temp.fails($$insert into public.toolkit_articles (category, slug, title) values ('finance', 'x', 'x')$$, 'visitors cannot write toolkit articles');
-select pg_temp.expect((select count(*) = 0 from public.chat_conversations), 'visitors cannot read chat conversations');
+select pg_temp.fails($$select count(*) from public.chat_conversations$$, 'visitors cannot read chat conversations');
 select pg_temp.fails($$insert into public.chat_conversations (visitor_name, visitor_email, token_hash) values ('x', 'x@example.test', 'x')$$, 'visitors cannot start chats directly');
 
 -- ---- member ----------------------------------------------------------------

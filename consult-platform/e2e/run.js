@@ -180,7 +180,7 @@ async function signIn(page, user) {
   await register(a, admin);
   sql(`update profiles set role='admin' where email='${admin.email}'`);
   await a.goto(`${BASE}/admin`);
-  check(await seen(a.getByRole("heading", { name: "Dashboard" })), "admin opens the admin dashboard");
+  check(await seen(a.getByRole("heading", { level: 1, name: /Welcome back/ })), "admin opens the admin dashboard");
   check(await seen(a.getByText("New enquiries")), "admin dashboard shows lead counts");
 
   for (const p of ["enquiries", "bookings", "investors", "orders", "users", "content/services", "content/courses", "content/live-sessions", "content/discounts", "content/team", "content/case-studies", "content/testimonials"]) {
@@ -280,13 +280,14 @@ async function signIn(page, user) {
   await row.getByRole("button", { name: "Save" }).click();
   await a.waitForURL("**/admin/users?saved=1");
   await m.goto(`${BASE}/admin`);
-  const editorIn = await seen(m.getByRole("heading", { name: "Dashboard" }));
+  const editorIn = await seen(m.getByRole("heading", { level: 1, name: /Welcome back/ }));
   check(editorIn && !(await m.getByText("New enquiries").isVisible().catch(() => false)), "editor reaches the admin area without lead counts");
   await m.goto(`${BASE}/admin/enquiries`);
   await m.waitForURL("**/dashboard");
   check(path(m) === "/dashboard", "editor is turned away from leads");
   await m.goto(`${BASE}/admin/content/courses`);
-  check(await seen(m.getByText("POPIA Essentials")), "editor can manage courses");
+  // The list is drawn twice (table on desktop, cards on phones); look at the visible one.
+  check(await seen(m.getByText("POPIA Essentials").locator("visible=true")), "editor can manage courses");
 
   // ---- Sign out / sign in ----------------------------------------------------
   await m.goto(`${BASE}/dashboard`);
